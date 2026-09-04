@@ -1,114 +1,304 @@
-# sqlmodel 라이브러리 설치
-# pip install sqlmodel
 
-# create_engine : DB와 연결하기 위한 엔진 생성
-# Session : DB와 실제로 SQL을 주고받는 세션
-# SQLModel : DB 테이블과 연결할 모델의 기본 클래스
-from sqlmodel import create_engine, Session, SQLModel
-# FastAPI : FastAPI 서버 생성
-# Depends : 특정 함수를 의존성으로 자동 실행/주입
-# Request : 브라우저에서 들어온 요청 정보
-# Form : HTML form에서 전달된 값을 받음
+# fastapi를 구동하겠다
+# 주소를 적어서 메소드를 실행겠다
+#   필요하면 전달인자를 받을 수 있다
+#   db에 접속해서 sql을 실행하고 결과를 받을 수 있다
+#   웹페이지로 결과를 보여줄 수 있다
+#       jinja를 쓰자
+#       jinja로 sql 결과를 전달할 수 있다
+#       jinja에서 받아서 표현할 수 있다
+
 from fastapi import FastAPI, Depends, Request, Form
-# Jinja2 HTML 템플릿을 FastAPI에서 사용하기 위한 클래스
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import RedirectResponse
 
-# 직접 작성한 SQL문을 실행할 수 있도록 text를 가져옴
+from sqlmodel import create_engine, Session
 from sqlalchemy import text
 
-# SQLModel.metadata에 등록 시킴
-# 그러면 create_all로 테이블이 없으면 만들어 줌
-# Emp3(SQLModel, table=True) 이것 둘 다 적으면 자동으로 만들어 줌
-# Emp3 모델을 불러오면서 SQLModel.metadata에 emp3 테이블 정보를 등록
 from DTO.EmpDTO import Emp3
-# Dept3 모델을 불러오면서 SQLModel.metadata에 dept3 테이블 정보를 등록
-from DTO.DeptDTO import Dept3
+import traceback
 
-
-# FastAPI 애플리케이션 객체 생성
+# 서버
 app = FastAPI()
-# templates 폴더를 Jinja2 HTML 파일이 있는 폴더로 지정
-templates = Jinja2Templates(directory='templates/')
 
-# DB+driver://id:pw@ip:port/database
-# MySQL DB 접속 주소
-# mysql : 사용할 DB
-# pymysql : Python에서 MySQL과 연결할 드라이버
-# root : DB 사용자 ID
-# human1234$ : DB 비밀번호
-# 127.0.0.1 : 현재 컴퓨터에 있는 DB 서버
-# 3306 : MySQL 기본 포트
-# human : 사용할 데이터베이스 이름
+# DB 설정
 DATABASE_URL = 'mysql+pymysql://root:human1234$@127.0.0.1:3306/human'
-# 위 DATABASE_URL을 이용해 DB 연결 엔진 생성
-# echo=True : 실행되는 SQL문을 터미널에 출력
 engine = create_engine(DATABASE_URL, echo=True)
 
-# 먼저 EMP 테이블 표시하는 것을 목표로 함
+# 템플릿(jinja) 설정
+templates = Jinja2Templates(directory='templates/')
 
-# FastAPI에서 사용할 DB Session을 생성하는 함수
 def get_session():
-    # engine을 이용해 DB Session 생성
-    # with가 끝나면 Session도 자동으로 정리됨
     with Session(engine) as session :
-        # Depends를 통해 해당 Session을 라우터 함수에 전달
         yield session
         session.commit()
 
-# FastAPI 서버가 시작될 때 한 번 실행
-@app.on_event('startup')
-def on_startup():
-    # SQLModel.metadata에 등록된 테이블 중
-    # DB에 존재하지 않는 테이블이 있으면 자동으로 생성
-    SQLModel.metadata.create_all(engine)
-    with Session(engine) as session:
-        sql = text('''
-            insert into emp3
-            select * from emp;
-        ''')
-        session.execute(sql)
-        session.commit()
-
-# 전체 조회
-# /emp 주소로 GET 요청이 들어오면 실행
-@app.get('/emp')
-def emp_list(
-    # 현재 브라우저의 요청 정보를 받음
+@app.get("/list")
+def list(
     request:Request,
-    # get_session()에서 만든 DB Session을 자동으로 받아옴
-    session:Session = Depends(get_session)
-):
+    session:Session = Depends(get_session) ) :
+
     try:
-        # text : sql문을 실행하기 전에 미리 컴파일 해둠
-        # emp3 테이블의 모든 데이터를 조회하는 SQL문 작성
-        sql = text('''
-            select *
-            from emp3
+        # DB
+        # 1. DB 접속
+        #     전달 인자의 session:Session = Depends(get_session) ) :
+
+        # 2. sql 준비
+        query = text(f'''
+            select * from emp3
         ''')
+        print('>> 1 >> ', query)
 
-        # 작성한 SQL문을 현재 DB Session에서 실행
-        result = session.execute(sql)
-        # 조회 결과를 컬럼명:값 형태의 딕셔너리 구조로 변환한 뒤 전부 가져옴
-        emp_list = result.mappings().fetchall()
-        # 일반 Row 형태로 모든 결과를 가져오는 방법
+        # 3. 실행
+        #   select만 결과가 있다
+        result = session.execute(query)
+        print('>> 2 >> ', result)
+
+        # 4. 결과 활용
         # emp_list = result.fetchall()
-        # fetchall()과 비슷하게 모든 결과를 가져오는 방법
-        # emp_list = result.all()
-        # 조회된 직원 목록을 터미널에서 확인
-        print(emp_list)
+        # print('>> 3 >> fetchall >> ', emp_list)
 
-    # try 안에서 오류가 발생한 경우 실행
-    except Exception as e :
-        # 발생한 오류 내용을 터미널에 출력
+        emp_list = result.mappings().fetchall()
+        print('>> 4 >> .mappings().fetchall() >> ', emp_list)
+
+        return templates.TemplateResponse(request, 'list.html', {
+            'emp_list': emp_list
+        })
+
+    except Exception as e:
         print(e)
+        traceback.print_exc()
 
-    # list.html을 브라우저에 보여줌
-    # emp_list라는 이름으로 조회한 직원 목록을 HTML에 전달
-    return templates.TemplateResponse(request, 'list.html', {
-        'emp_list': emp_list
+        # 500 에러 페이지인데 이쁘게 꾸며놓은 곳으로 보낸다.. 약간의 에러 메세지를 첨부해서
+
+@app.get('/add')
+def add(request:Request, count:int = -1) :
+    # print('count', count)
+    # if count and count > 0 :
+    #     print(11111)
+
+    return templates.TemplateResponse(request, 'add.html', {
+        'count': count
     })
 
-if __name__=="__main__":
+@app.post('/api/add')
+def api_add(
+        # empno: int = Form(), # 이거 한번 쓰면 이 다음에 못씀
+        request:Request,
+        empDTO: Emp3 = Form(),
+        session:Session = Depends(get_session),
+) :
+    # 실행은 되는가?
+    print('/api/add 실행')
+    # 전달인자들 모두 받았는지 확인
+    # print('empno:', empno)
+    print('empDTO:', empDTO)
+
+    count = 0
+    try:
+        # db에 넣기
+        query = text('''
+            insert into emp3 (empno, ename, job, mgr, hiredate, sal, comm, deptno)
+            values (
+                :empno,
+                :ename,
+                :job,
+                :mgr,
+                :hiredate,
+                :sal,
+                :comm,
+                :deptno
+            )
+        ''')
+        result = session.execute(query, {
+            'empno': empDTO.empno,
+            'ename': empDTO.ename,
+            'job': empDTO.job,
+            'mgr': empDTO.mgr,
+            'hiredate': empDTO.hiredate,
+            'sal': empDTO.sal,
+            'comm': empDTO.comm,
+            'deptno': empDTO.deptno
+        })
+        
+        # rowcount
+        # insert, update, delete등을 통해 
+        # 영향을 받은 줄의 수
+        count = result.rowcount
+        
+        # commit : auto commit이 아닌 경우 직접 확정해야 한다
+        session.commit()
+    except:
+        print('오류! except로 빠짐')
+        # 오류 추적 내용 출력
+        traceback.print_exc()
+        
+        # 제약 조건 등의 오류 발생 시
+        # 모두 되돌리기
+        session.rollback()
+
+
+    # TODO 어디로 갈지 정하자
+
+    # # forward
+    # list(request, session)
+
+    # redirect
+    print('count : ', count)
+
+    if count == 0 :
+        # insert 실패
+        return RedirectResponse(
+            url=f'/add?count={count}',
+            status_code=303
+        )
+    else :
+        # insert 성공
+        return RedirectResponse(
+            url='/list',
+            status_code=303
+        )
+
+@app.get('/detail/{empno}')
+def detail(
+    request:Request, 
+    empno:int, 
+    session:Session = Depends(get_session)):
+
+    print('/detail/{empno}', empno)
+
+    query = text('''
+        select * from emp3
+        where empno = :empno
+    ''')
+
+    result = session.execute(query, {'empno': empno})
+    emp = result.mappings().fetchone()
+    print(emp)
+
+    return templates.TemplateResponse(request, 'detail.html', {
+        'emp': emp
+    })
+
+@app.get('/modify')
+def modify(
+    request:Request, 
+    empno:int, 
+    session:Session = Depends(get_session)):
+
+
+    print('/modify', empno)
+
+    query = text('''
+        select * from emp3
+        where empno = :empno
+    ''')
+
+    result = session.execute(query, {'empno': empno})
+    emp = result.mappings().fetchone()
+    print(emp)
+
+    return templates.TemplateResponse(request, 'update.html', {
+        'emp': emp
+    })
+
+
+
+@app.post('/api/modify')
+def api_modify(
+        request:Request,
+        empDTO: Emp3 = Form(),
+        session:Session = Depends(get_session)
+) :
+    # 실행은 되는가?
+    print('/api/modify 실행')
+
+    count = 0
+    try:
+        query = text('''
+            update 
+                emp3
+            set 
+                ename = :ename,
+                job = :job,
+                mgr = :mgr,
+                hiredate = :hiredate,
+                sal = :sal,
+                comm = :comm,
+                deptno = :deptno
+            where
+                empno = :empno
+        ''')
+        result = session.execute(query, {
+            'empno': empDTO.empno,
+            'ename': empDTO.ename,
+            'job': empDTO.job,
+            'mgr': empDTO.mgr,
+            'hiredate': empDTO.hiredate,
+            'sal': empDTO.sal,
+            'comm': empDTO.comm,
+            'deptno': empDTO.deptno
+        })
+        count = result.rowcount
+        session.commit()
+    except:
+        print('오류! except로 빠짐')
+        traceback.print_exc()
+        session.rollback()
+
+    # TODO 어디로 갈지 정하자
+
+    # # forward
+    # list(request, session)
+
+    # redirect
+    print('count : ', count)
+
+    if count == 0 :
+        # update 실패
+        return RedirectResponse(
+            url=f'/modify?empno={empDTO.empno}',
+            status_code=303
+        )
+    else :
+        # insert 성공
+        return RedirectResponse(
+            url='/list',
+            status_code=303
+        )
+
+@app.post('/api/delete')
+def delete(empno:int = Form(), session:Session = Depends(get_session)) :
+    print('/api/delete', empno)
+
+    try :
+        query = text('''
+            delete from emp3
+            where empno = :empno
+        ''')
+        result = session.execute(query, {'empno': empno})
+        count = result.rowcount
+        session.commit()
+    except:
+        print('오류! except로 빠짐')
+        traceback.print_exc()
+        session.rollback()
+
+    if count == 0 :
+        # delete 실패
+        return RedirectResponse(
+            url=f'/modify?empno={empno}',
+            status_code=303
+        )
+    else :
+        # delete 성공
+        return RedirectResponse(
+            url='/list',
+            status_code=303
+        )
+if __name__ == "__main__":
     import uvicorn
-    uvicorn.run('02_sqlmodel:app', port=8000, reload=True, host="0.0.0.0")
+    uvicorn.run("03_emp:app", port=8000, reload=True, host="0.0.0.0")
+
+
+
