@@ -1,0 +1,488 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<!-- 변경 -->
+<title>건강 기록 | JAVA</title>
+<!-- <h1>건강 기록</h1> -->
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/mypage.css">
+<script src="/assets/js/mypage_health.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <p class="eyebrow">MYPAGE</p>
+    <h1>평소 활동량</h1>
+    <p>나의 기록과 기간별 변화를 확인하세요.</p>
+</div>
+<nav class="ui-tabs" aria-label="페이지 메뉴">
+    <a href="/mypage/account" class="" >회원정보·목표</a>
+    <a href="/mypage/health/records" class="is-active" aria-current=page>건강 기록</a>
+    <a href="/mypage/exercise/records" class="" >운동 기록</a>
+    <a href="/mypage/meal/records" class="" >식단 기록</a>
+</nav>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>건강 기록 요약</h2>
+        <!-- <p>최근 기록과 목표가 들어왔을 때의 예시입니다.</p> -->
+    </div>
+    <div class="ui-sample-stats">
+        <div class="ui-sample-stat">
+            <span>신장</span>
+            <strong>{% if result_basic and result_basic['info_height'] != none %}{{result_basic['info_height']}} cm{% else %}미등록{% endif %}</strong>
+            <small>등록된 기초정보</small>
+        </div>
+        <div class="ui-sample-stat">
+            <span>체중</span>
+            <strong>{% if result_basic and result_basic['info_weight'] != none %}{{result_basic['info_weight']}} kg{% else %}미등록{% endif %}</strong>
+            <small>등록된 기초정보</small>
+        </div>
+        <div class="ui-sample-stat">
+            <span>BMI</span>
+            <strong>{{ bmi if bmi != none else '-' }}</strong>
+            <small>기초 신장·체중 기준</small>
+        </div>
+    </div>
+    <div class="ui-account-actions">
+        <!-- <button type="button"
+            class="ui-button ui-button-primary"
+            data-modal-open="health-basic">
+            기초건강정보 수정
+        </button> -->
+        <a href="/health/body" class="ui-button ui-button-primary">
+            기초건강정보 수정페이지로 이동
+        </a>
+    </div>
+</section>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>건강 기록 내역</h2>
+    </div>
+    <div class="ui-toolbar">
+        <form method="get" action="/mypage/health/records">
+            <input type="hidden" name="page" value="1">
+            <label for="health-record-period">조회 기간</label>
+            <select id="health-record-period" name="period">
+                <option value="1" {% if period|default('1')|string == '1' %}selected{% endif %}>최근 1개월</option>
+                <option value="3" {% if period|default('1')|string == '3' %}selected{% endif %}>최근 3개월</option>
+                <option value="all" {% if period|default('1')|string == 'all' %}selected{% endif %}>전체</option>
+            </select>
+            <button type="submit" class="ui-button ui-button-ghost">조회</button>
+        </form>
+        <button type="button" class="ui-button ui-button-ghost" data-modal-open="record-add">기록 추가</button>
+    </div>
+    <div class="ui-table-scroll">
+        <table class="ui-table record-history-table">
+            <thead>
+                <tr>
+                    <th scope="col">측정 일시</th>
+                    <th scope="col">신장 (cm)</th>
+                    <th scope="col">체중 (kg)</th>
+                    <th scope="col">체지방률 (%)</th>
+                    <th scope="col">골격근량 (kg)</th>
+                    <th scope="col">BMI</th>
+                    <th scope="col">메모</th>
+                    <th scope="col">관리</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in result_health_records|default([]) %}
+                <tr>
+                    <td>{{ record['health_occurred_at'].strftime('%Y.%m.%d %H:%M') if record['health_occurred_at'] else '-' }}</td>
+                    <td>{{ record['health_record_height'] if record['health_record_height'] != none and record['health_record_height'] != '' else '-' }}</td>
+                    <td>{{ record['health_record_weight'] if record['health_record_weight'] != none and record['health_record_weight'] != '' else '-' }}</td>
+                    <td>{{ record['health_record_bfp'] if record['health_record_bfp'] != none and record['health_record_bfp'] != '' else '-' }}</td>
+                    <td>{{ record['health_record_smm'] if record['health_record_smm'] != none and record['health_record_smm'] != '' else '-' }}</td>
+                    <td>{{ record['health_record_bmi'] if record['health_record_bmi'] != none and record['health_record_bmi'] != '' else '-' }}</td>
+                    <td>{{ record['health_record_content'] if record['health_record_content'] != none and record['health_record_content'] != '' else '-' }}</td>
+                    <td><button type="button"
+                            class="ui-table-link"
+                            data-record-edit
+                            data-record-code="{{ record['health_record_code'] }}">
+                            수정
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">선택한 기간에 등록된 건강 기록이 없습니다.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<nav class="ui-pagination" aria-label="마이페이지 건강페이지 선택">
+    {% if page > 1 %}
+        <a class="ui-page-control"
+           href="/mypage/health/records?page={{ page - 1 }}{% if period != none %}&amp;period={{ period }}{% endif %}">
+            이전
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            이전
+        </span>
+    {% endif %}
+
+    {% for i in range(1, total_page + 1) %}
+        <a class="ui-page-number{% if i == page %} is-active{% endif %}"
+           href="/mypage/health/records?page={{ i }}{% if period != none %}&amp;period={{ period }}{% endif %}"
+           {% if i == page %}aria-current="page"{% endif %}>
+            {{ i }}
+        </a>
+    {% endfor %}
+
+    {% if page < total_page %}
+        <a class="ui-page-control"
+           href="/mypage/health/records?page={{ page + 1 }}{% if period != none %}&amp;period={{ period }}{% endif %}">
+            다음
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            다음
+        </span>
+    {% endif %}
+</nav>
+<!-- 건강 기록 추가·수정 -->
+<div class="ui-modal" id="record-add"
+    role="dialog" aria-modal="true"
+    aria-labelledby="health-record-title" aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-record-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="health-record-title">건강 기록</h2>
+            <button type="button" class="ui-icon-button"
+                aria-label="건강 기록 닫기" data-record-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>측정한 날짜와 신체정보를 기록하세요.</p>
+
+        <form id="health-record-form"
+            action="/mypage/health/records/save" method="post">
+
+            <input type="hidden" id="health-record-code"
+                name="health_record_code">
+
+            <div class="ui-field">
+                <label for="health-record-occurred">측정 일시</label>
+                <input type="datetime-local" id="health-record-occurred"
+                    name="health_occurred_at" required>
+            </div>
+
+            <div class="record-modal-grid">
+                <div class="ui-field">
+                    <label for="health-record-height">신장 (cm)</label>
+                    <input type="number" id="health-record-height"
+                        name="health_record_height"
+                        min="0.01" step="0.01" required>
+                </div>
+
+                <div class="ui-field">
+                    <label for="health-record-weight">체중 (kg)</label>
+                    <input type="number" id="health-record-weight"
+                        name="health_record_weight"
+                        min="0.01" step="0.01" required>
+                </div>
+
+                <div class="ui-field">
+                    <label for="health-record-bfp">체지방률 (%)</label>
+                    <input type="number" id="health-record-bfp"
+                        name="health_record_bfp"
+                        min="0" max="100" step="0.01"
+                        placeholder="선택 입력">
+                </div>
+
+                <div class="ui-field">
+                    <label for="health-record-smm">골격근량 (kg)</label>
+                    <input type="number" id="health-record-smm"
+                        name="health_record_smm"
+                        min="0" step="0.01" placeholder="선택 입력">
+                </div>
+            </div>
+
+            <p class="support-modal-help">
+                BMI는 입력한 신장과 체중으로 자동 계산됩니다.
+            </p>
+
+            <div class="ui-field">
+                <label for="health-record-content">메모</label>
+                <textarea id="health-record-content"
+                    name="health_record_content" rows="3"
+                    placeholder="예: 아침 공복 측정"></textarea>
+            </div>
+
+            <p id="health-record-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button" class="ui-button ui-button-ghost"
+                    data-record-modal-close>취소</button>
+                <button type="submit" class="ui-button ui-button-primary">
+                    기록 저장
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 기초건강정보 수정 -->
+<!-- <div class="ui-modal"
+    id="health-basic"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="health-basic-title"
+    aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-record-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="health-basic-title">기초건강정보 수정</h2>
+
+            <button type="button"
+                class="ui-icon-button"
+                aria-label="기초건강정보 수정 닫기"
+                data-record-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>신체정보와 운동 환경을 확인하고 수정하세요.</p>
+
+        <form id="health-basic-form"
+            action="/mypage/health/basic/update"
+            method="post">
+
+            <section class="health-basic-section">
+                <h3>신체정보</h3>
+
+                <div class="record-modal-grid">
+                    <div class="ui-field">
+                        <label for="health-basic-height">신장 (cm)</label>
+                        <input type="number"
+                            id="health-basic-height"
+                            name="info_height"
+                            value="{{ (result_basic | default({}, true)).get('info_height') if (result_basic | default({}, true)).get('info_height') != none else '' }}"
+                            min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="ui-field">
+                        <label for="health-basic-weight">체중 (kg)</label>
+                        <input type="number"
+                            id="health-basic-weight"
+                            name="info_weight"
+                            value="{{ (result_basic | default({}, true)).get('info_weight') if (result_basic | default({}, true)).get('info_weight') != none else '' }}"
+                            min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="ui-field">
+                        <label for="health-basic-bfp">체지방률 (%)</label>
+                        <input type="number"
+                            id="health-basic-bfp"
+                            name="info_bfp"
+                            value="{{ (result_basic | default({}, true)).get('info_bfp') if (result_basic | default({}, true)).get('info_bfp') != none else '' }}"
+                            min="0" max="100" step="0.01"
+                            placeholder="선택 입력">
+                    </div>
+
+                    <div class="ui-field">
+                        <label for="health-basic-smm">골격근량 (kg)</label>
+                        <input type="number"
+                            id="health-basic-smm"
+                            name="info_smm"
+                            value="{{ (result_basic | default({}, true)).get('info_smm') if (result_basic | default({}, true)).get('info_smm') != none else '' }}"
+                            min="0" step="0.01"
+                            placeholder="선택 입력">
+                    </div>
+                </div>
+            </section>
+
+            <section class="health-basic-section">
+                <h3>운동 경험과 활동량</h3>
+
+                <div class="record-modal-grid">
+                    <div class="ui-field">
+                        <label for="health-basic-exp">운동 경험</label>
+                        <select id="health-basic-exp"
+                            name="info_exercise_exp">
+                            <option value=""
+                                {% if not (result_basic | default({}, true)).get('info_exercise_exp') %}selected{% endif %}>
+                                선택 안 함
+                            </option>
+                            <option value="N"
+                                {% if (result_basic | default({}, true)).get('info_exercise_exp') == 'N' %}selected{% endif %}>
+                                처음이에요
+                            </option>
+                            <option value="Y"
+                                {% if (result_basic | default({}, true)).get('info_exercise_exp') == 'Y' %}selected{% endif %}>
+                                경험이 있어요
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="ui-field">
+                        <label for="health-basic-years">운동 경력 (년)</label>
+                        <input type="number"
+                            id="health-basic-years"
+                            name="info_exercise_years"
+                            value="{{ (result_basic | default({}, true)).get('info_exercise_years') if (result_basic | default({}, true)).get('info_exercise_years') != none else '' }}"
+                            min="0" max="80" step="1"
+                            placeholder="선택 입력">
+                    </div>
+                </div>
+
+                <div class="ui-field">
+                    <label for="health-basic-activity">평소 활동량</label>
+                    <input type="text"
+                        id="health-basic-activity"
+                        name="info_activity"
+                        value="{{ (result_basic | default({}, true)).get('info_activity') or '' }}"
+                        maxlength="100"
+                        placeholder="예: 낮음, 보통, 높음">
+                </div>
+            </section>
+
+            <section class="health-basic-section">
+                <h3>운동 가능한 환경</h3>
+
+                <div class="record-modal-grid">
+                    <div class="ui-field">
+                        <label for="health-basic-avail-time">
+                            운동 가능 시간 (분)
+                        </label>
+                        <input type="number"
+                            id="health-basic-avail-time"
+                            name="info_exercise_avail_time"
+                            value="{{ (result_basic | default({}, true)).get('info_exercise_avail_time') if (result_basic | default({}, true)).get('info_exercise_avail_time') != none else '' }}"
+                            min="1" step="1"
+                            placeholder="예: 40">
+                    </div>
+
+                    <div class="ui-field">
+                        <label for="health-basic-prefer">선호 운동 시간대</label>
+                        <select id="health-basic-prefer"
+                            name="info_exercise_prefer">
+                            <option value=""
+                                {% if (result_basic | default({}, true)).get('info_exercise_prefer') == none %}selected{% endif %}>
+                                선택 안 함
+                            </option>
+                            <option value="1"
+                                {% if (result_basic | default({}, true)).get('info_exercise_prefer') == 1 %}selected{% endif %}>
+                                상관없음
+                            </option>
+                            <option value="2"
+                                {% if (result_basic | default({}, true)).get('info_exercise_prefer') == 2 %}selected{% endif %}>
+                                아침
+                            </option>
+                            <option value="3"
+                                {% if (result_basic | default({}, true)).get('info_exercise_prefer') == 3 %}selected{% endif %}>
+                                점심
+                            </option>
+                            <option value="4"
+                                {% if (result_basic | default({}, true)).get('info_exercise_prefer') == 4 %}selected{% endif %}>
+                                저녁
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <fieldset class="health-basic-choices">
+                    <legend>운동 가능 요일 · 복수 선택</legend>
+
+                    <div class="health-basic-choice-list">
+                        {% for day in exercise_days | default([]) %}
+                        <label>
+                            <input type="checkbox"
+                                name="exercise_day_codes"
+                                value="{{ day['exercise_day_code'] }}"
+                                {% if day['exercise_day_code'] in (selected_day_codes | default([])) %}checked{% endif %}>
+                            <span>{{ day['exercise_day_name'] }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <fieldset class="health-basic-choices">
+                    <legend>운동 가능 장소 · 복수 선택</legend>
+
+                    <div class="health-basic-choice-list">
+                        {% for place in exercise_places | default([]) %}
+                        <label>
+                            <input type="checkbox"
+                                name="exercise_place_codes"
+                                value="{{ place['exercise_place_code'] }}"
+                                {% if place['exercise_place_code'] in (selected_place_codes | default([])) %}checked{% endif %}>
+                            <span>{{ place['exercise_place_name'] }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <fieldset class="health-basic-choices">
+                    <legend>보유 운동기구 · 복수 선택</legend>
+
+                    <div class="health-basic-choice-list">
+                        {% for equip in exercise_equipment | default([]) %}
+                        <label>
+                            <input type="checkbox"
+                                name="exercise_equip_codes"
+                                value="{{ equip['exercise_equip_code'] }}"
+                                {% if equip['exercise_equip_code'] in (selected_equip_codes | default([])) %}checked{% endif %}>
+                            <span>{{ equip['exercise_equip_name'] }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            </section>
+
+            <section class="health-basic-section">
+                <h3>추천에 반영할 방향</h3>
+
+                <div class="ui-field">
+                    <label for="health-basic-exercise-goal">운동 방향</label>
+                    <input type="text"
+                        id="health-basic-exercise-goal"
+                        name="info_exercise_goal"
+                        value="{{ (result_basic | default({}, true)).get('info_exercise_goal') or '' }}"
+                        maxlength="255"
+                        placeholder="예: 체력 향상, 근력 유지">
+                </div>
+
+                <div class="ui-field">
+                    <label for="health-basic-food-goal">식사 방향</label>
+                    <input type="text"
+                        id="health-basic-food-goal"
+                        name="info_food_goal"
+                        value="{{ (result_basic | default({}, true)).get('info_food_goal') or '' }}"
+                        maxlength="255"
+                        placeholder="예: 규칙적인 식사, 단백질 섭취 늘리기">
+                </div>
+
+                <p class="support-modal-help">
+                    주간 운동 횟수와 하루 목표 열량은
+                    운동목표·식단목표 설정에서 변경할 수 있습니다.
+                </p>
+            </section>
+
+            <p id="health-basic-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button"
+                    class="ui-button ui-button-ghost"
+                    data-record-modal-close>
+                    취소
+                </button>
+
+                <button type="submit"
+                    class="ui-button ui-button-primary">
+                    변경 저장
+                </button>
+            </div>
+        </form>
+    </div>
+</div> -->
+{% endblock %}

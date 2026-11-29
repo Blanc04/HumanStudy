@@ -1,0 +1,331 @@
+.ui-main .ui-table th:nth-child(2){width:55%}
+.ui-main .ui-table a{color:#32785e;font-weight:800}
+.ui-main .ui-table a:hover{text-decoration:underline}
+
+
+.ui-table-link:hover { color: #173d2b; }
+.ui-detail-content, .ui-detail-comments, .ui-detail-reply { border-color: #dce6d5; border-radius: 16px; }
+.ui-detail-comments { background: #f8fbf3; }
+
+#board-detail .board-detail-box {
+    width: min(760px, 100%);
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto;
+}
+
+#board-detail .board-detail-category {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--f-soft, #edf4e9);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#board-detail .board-detail-subject {
+    margin: 14px 0 18px;
+    font-size: 21px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#board-detail .board-detail-content {
+    min-height: 140px;
+    margin-top: 18px;
+    padding: 20px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 12px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#board-detail .board-detail-reactions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0;
+}
+
+#board-detail .board-reaction-button {
+    gap: 8px;
+    min-width: 100px;
+}
+
+#board-detail .board-reaction-button[aria-pressed="true"] {
+    background: var(--f-green, #24543e);
+    border-color: var(--f-green, #24543e);
+    color: #fff;
+}
+
+#board-detail .board-detail-comments {
+    padding-top: 20px;
+    border-top: 1px solid var(--f-line, #dce5d8);
+}
+
+#board-detail .board-comment-heading h3 {
+    margin: 0 0 16px;
+    font-size: 17px;
+}
+
+#board-detail .board-comment-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#board-detail .board-comment-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--f-line, #dce5d8);
+}
+
+#board-detail .board-comment-item.is-reply {
+    margin-left: 20px;
+    padding-left: 14px;
+    border-left: 2px solid var(--f-line, #dce5d8);
+}
+
+#board-detail .board-comment-meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+}
+
+#board-detail .board-comment-created {
+    opacity: 0.7;
+    font-size: 12px;
+}
+
+#board-detail .board-comment-text {
+    margin: 10px 0;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#board-detail .board-comment-empty {
+    padding: 20px 14px;
+    border-radius: 12px;
+    background: var(--f-soft, #edf4e9);
+    text-align: center;
+    font-size: 13px;
+}
+
+#board-detail #board-comment-form {
+    margin-top: 20px;
+}
+
+#board-detail .board-comment-reply-target:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--f-soft, #edf4e9);
+    font-size: 13px;
+}
+/* [추가된 코드] 담당자 게시판 상세/수정/삭제 스타일 */
+
+
+#board-detail .board-manage-tools:not([hidden]) {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-top: 14px;
+}
+
+#board-detail .board-manage-item {
+    min-width: 0;
+}
+
+#board-detail .board-manage-item[open] {
+    flex-basis: 100%;
+}
+
+#board-detail .board-manage-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 5px 0;
+    color: var(--f-green, #24543e);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    cursor: pointer;
+    list-style: none;
+}
+
+#board-detail .board-manage-link::-webkit-details-marker {
+    display: none;
+}
+
+#board-detail .board-manage-link::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform .15s ease;
+}
+
+#board-detail .board-manage-item[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+#board-detail .board-manage-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+#board-detail .board-manage-link:focus-visible {
+    outline: 2px solid var(--f-green, #24543e);
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+#board-detail .board-manage-danger {
+    color: #ad493d;
+}
+
+/* 수정·삭제 펼침 영역 */
+#board-detail .board-manage-panel {
+    margin-top: 10px;
+    padding: 18px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 14px;
+    background: var(--f-soft, #f3f7ef);
+}
+
+#board-detail .board-manage-panel h4 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+#board-detail .board-manage-description {
+    margin: 6px 0 16px;
+    color: var(--muted, #6e867a);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+#board-detail .board-manage-panel .ui-field {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0 0;
+}
+
+#board-detail .board-manage-panel label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#board-detail .board-manage-panel input[type="text"],
+#board-detail .board-manage-panel textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 10px;
+    background: var(--f-paper, #fff);
+    color: inherit;
+    font: inherit;
+    line-height: 1.7;
+}
+
+#board-detail .board-manage-panel textarea {
+    resize: vertical;
+}
+
+#board-detail .board-manage-buttons {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+#board-detail .board-manage-buttons .ui-button {
+    min-height: 38px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+#board-detail .board-manage-error {
+    margin: 12px 0 0;
+    color: #ad493d;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+/* 삭제 확인 */
+#board-detail .board-delete-panel {
+    border-color: #e8cfc9;
+}
+
+#board-detail .board-delete-button {
+    border: 1px solid #ad493d;
+    background: #ad493d;
+    color: #fff;
+}
+
+#board-detail .board-delete-button:hover {
+    border-color: #913a30;
+    background: #913a30;
+}
+
+/* 댓글 관리 */
+#board-detail .board-comment-manage:not([hidden]) {
+    margin-top: 8px;
+    gap: 8px 14px;
+}
+
+#board-detail .board-comment-edit-label {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* 모바일 */
+@media (max-width: 480px) {
+    #board-detail .board-manage-panel {
+        padding: 14px;
+    }
+}
+
+/* 4. 담당자가 연결할 항목
+추가한 관리 영역은 기본적으로 hidden 상태야. 담당자가 본인 글·댓글인지 ###확인한 뒤 표시하도록 해둔 거야.
+대상	담당자가 연결할 내용 */
+/* #board-post-owner-actions	본인 게시글이면 hidden 해제
+#board-post-edit-code	현재 게시글 번호
+#board-post-edit-title	기존 제목
+#board-post-edit-content	기존 본문
+#board-post-delete-code	삭제할 게시글 번호
+[data-board-post-update]	게시글 수정 요청
+[data-board-post-delete]	게시글 삭제 요청
+[data-comment-owner-actions]	해당 댓글이 본인 댓글이면 hidden 해제
+[data-comment-edit-code]	해당 댓글 번호
+[data-comment-edit-content]	해당 댓글의 기존 내용
+[data-comment-update]	댓글 번호를 넣고 수정 요청 연결
+[data-comment-delete]	댓글 번호를 넣고 삭제 요청 연결 */
+/* 추가: 마이페이지에서 찾아온 댓글 표시 */
+#board-detail .board-comment-item.is-target {
+    background: var(--f-soft, #edf4e9);
+    outline: 2px solid var(--f-green, #24543e);
+    outline-offset: -2px;
+    border-radius: 10px;
+    padding-right: 12px;
+    padding-left: 12px;
+    scroll-margin-block: 20px;
+}

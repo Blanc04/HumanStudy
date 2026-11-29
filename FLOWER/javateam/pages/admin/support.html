@@ -1,0 +1,232 @@
+{% extends 'pages/admin-layout.html' %}
+
+{% block page_title %}
+<title>고객센터 관리 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/admin.css">
+<script src="/assets/js/admin_support.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <p class="eyebrow">ADMIN</p>
+    <h1>고객센터 관리</h1>
+    <p>문의·건의를 확인하고 화면에서 바로 답변하세요.</p>
+</div>
+<nav class="ui-tabs" aria-label="페이지 메뉴">
+    <a href="/admin/support" class="is-active" aria-current=page>문의·건의 관리</a>
+    <a href="/admin/faq" class="" >FAQ 관리</a>
+</nav>
+<section class="ui-panel ">
+    <div class="ui-panel-title admin-support-panel-heading">
+        <h2>문의·건의 목록</h2>
+    </div>
+    <div class="ui-toolbar">
+        <form action="/admin/support"
+            method="get"
+            role="search"
+            data-form="admin-support-search">
+            <input type="hidden" name="page" value="1">
+
+            <label for="support-answer-status">답변 상태</label>
+            <select id="support-answer-status" name="status">
+                <option value="" {% if status == none %}selected{% endif %}>전체</option>
+                <option value="901" {% if status == 901 %}selected{% endif %}>답변 대기</option>
+                <option value="902" {% if status == 902 %}selected{% endif %}>답변 완료</option>
+            </select>
+            <input type="search"
+                name="keyword"
+                value="{{ keyword or '' }}"
+                placeholder="문의·건의 제목 또는 내용 검색"
+                aria-label="문의·건의 검색">
+
+            <button type="submit">검색</button>
+        </form>
+    </div>
+    <div class="ui-table-scroll">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th>유형</th>
+                    <th>제목</th>
+                    <th>작성자</th>
+                    <th>공개여부</th>
+                    <th>답변 상태</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for support in result_support %}
+                <tr>
+                    <td>{{ support['category_name'] }}</td>
+                    <td>
+                        <button type="button"
+                            class="ui-table-link support-detail-trigger"
+                            data-modal-open="admin-support-detail"
+                            data-support-category="{{ support['category_name'] or '' }}"
+                            data-support-title="{{ support['support_title'] or '' }}"
+                            data-support-content="{{ support['support_content'] or '' }}"
+                            data-support-user="{{support['user_name'] or ''}}"
+                            data-support-visibility="{{ support['visibility_name'] or '' }}"
+                            data-support-status="{{ support['support_status_name'] or '' }}"
+                            data-support-asked="{{ support['support_asked_at'] or '' }}"
+                            data-support-ask="{{ support['support_content'] or ''}}"
+                            data-support-answered="{{ support['support_answered_at'] or '' }}"
+                            data-support-answer="{{ support['support_answer'] or '' }}"
+                            data-support-code="{{ support['support_code'] }}">
+                            {{ support['support_title'] }}
+                        </button>
+                    </td>
+                    <td>{{support['user_name'] or ''}}</td>
+                    <td>{{ support['visibility_name'] }}</td>
+                    <td {% if support['support_status_name'] == '답변 대기' %}style="color:red;"{% endif %}>{{ support['support_status_name'] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">조회된 문의·건의가 없습니다.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<nav class="ui-pagination" aria-label="문의/건의 페이지 선택">
+    {% if page > 1 %}
+        <a class="ui-page-control"
+           href="/admin/support?page={{ page - 1 }}{% if status != none %}&amp;status={{ status }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}">
+            이전
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            이전
+        </span>
+    {% endif %}
+
+    {% for i in range(1, total_page + 1) %}
+        <a class="ui-page-number{% if i == page %} is-active{% endif %}"
+           href="/admin/support?page={{ i }}{% if status != none %}&amp;status={{ status }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}"
+           {% if i == page %}aria-current="page"{% endif %}>
+            {{ i }}
+        </a>
+    {% endfor %}
+
+    {% if page < total_page %}
+        <a class="ui-page-control"
+           href="/admin/support?page={{ page + 1 }}{% if status != none %}&amp;status={{ status }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}">
+            다음
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            다음
+        </span>
+    {% endif %}
+</nav>
+<!-- 관리자 문의·건의 상세 및 답변 -->
+<div
+    class="ui-modal"
+    id="admin-support-detail"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="admin-support-detail-title"
+    aria-hidden="true"
+>
+    <div class="ui-modal-backdrop" data-modal-close></div>
+
+    <div class="ui-modal-box support-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="admin-support-detail-title">문의·건의 관리</h2>
+            <button
+                type="button"
+                class="ui-icon-button"
+                aria-label="닫기"
+                data-modal-close
+            >
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <div class="support-modal-meta">
+            <div>
+                <span>유형</span>
+                <strong id="admin-support-type">—</strong>
+            </div>
+            <div>
+                <span>작성자</span>
+                <strong id="admin-support-author">—</strong>
+            </div>
+            <div>
+                <span>작성일</span>
+                <strong id="admin-support-created">—</strong>
+            </div>
+            <div>
+                <span>공개 여부</span>
+                <strong id="admin-support-visibility">—</strong>
+            </div>
+            <div>
+                <span>처리 상태</span>
+                <strong id="admin-support-status">—</strong>
+            </div>
+            <div>
+                <span>답변일시</span>
+                <strong id="admin-support-answered">—</strong>
+            </div>
+        </div>
+
+        <section class="support-modal-section">
+            <h3 id="admin-support-subject">문의 제목</h3>
+            <div
+                class="support-message"
+                id="admin-support-content"
+            >문의 내용을 표시합니다.</div>
+        </section>
+
+        <section class="support-modal-section">
+            <h3>관리자 답변</h3>
+            <!-- <p class="support-modal-help">
+                기존 답변이 있으면 아래 입력창에 불러와 수정합니다.
+            </p> -->
+
+            <form id="admin-support-reply-form" action="/admin/support/reply" method="POST">
+                <!-- 상세 조회 시 대상 문의 번호를 채우세요 -->
+                <input
+                    type="hidden"
+                    id="admin-support-code"
+                    name="support_code"
+                >
+
+                <div class="ui-field">
+                    <label for="admin-support-reply">답변 내용</label>
+                    <textarea
+                        id="admin-support-reply"
+                        name="reply"
+                        rows="6"
+                        placeholder="문의 내용을 확인하고 답변을 입력해 주세요."
+                        required
+                    ></textarea>
+                </div>
+
+                <p id="admin-support-error" role="alert" hidden></p>
+
+                <div class="ui-modal-actions">
+                    <button
+                        type="button"
+                        class="ui-button ui-button-ghost"
+                        data-modal-close
+                    >
+                        닫기
+                    </button>
+                    <button
+                        type="submit"
+                        class="ui-button ui-button-primary"
+                        id="admin-support-save"
+                    >
+                        답변 저장
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

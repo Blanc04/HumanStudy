@@ -1,0 +1,85 @@
+{% extends 'pages/layout.html' %}
+{% block page_title %}<title>대시보드 | JAVA</title>{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="/css/dashboard.css">{% endblock %}
+{% block content %}
+<div class="forest-dashboard">
+    <section class="forest-welcome" aria-labelledby="dashboard-welcome-title">
+        <div class="forest-welcome-copy">
+            <h1 id="dashboard-welcome-title">오늘도 건강한 하루를 시작해요</h1>
+            <p>작은 기록이 건강한 습관이 됩니다.</p>
+            <a class="ui-button ui-button-primary" href="/mypage/health/records">건강 기록하기&nbsp; →</a>
+        </div>
+    </section>
+    <section class="forest-metrics" aria-label="나의 건강 기록 요약">
+        <a class="forest-metric" href="/health/body"><span class="forest-metric-icon"><img src="/assets/forest/icons/weight.svg" alt=""></span>
+            <div><span class="forest-metric-label">체중</span><strong>{% if health.get('health_record_weight') != none %}{{ health['health_record_weight'] }} <small>kg</small>{% else %}—{% endif %}</strong><span class="forest-metric-note">최근 측정 기록</span></div>
+        </a>
+        <a class="forest-metric" href="/health/body"><span class="forest-metric-icon"><img src="/assets/forest/icons/heart.svg" alt=""></span>
+            <div><span class="forest-metric-label">BMI</span><strong>{% if health.get('health_record_bmi') != none %}{{ health['health_record_bmi'] }}{% else %}—{% endif %}</strong><span class="forest-metric-note">신장과 체중을 바탕으로</span></div>
+        </a>
+        <a class="forest-metric" href="/mypage/meal/records"><span class="forest-metric-icon"><img src="/assets/forest/icons/meal.svg" alt=""></span>
+            <div><span class="forest-metric-label">이번 주 식단 기록</span><strong>{{ meal_weeks | length }} <small>건</small></strong><span class="forest-metric-note">최근 7일 기록 항목</span></div>
+        </a>
+        <a class="forest-metric" href="/mypage/exercise/records"><span class="forest-metric-icon"><img src="/assets/forest/icons/exercise.svg" alt=""></span>
+            <div><span class="forest-metric-label">이번 주 운동 시간</span><strong>{{ exercise_minutes }} <small>분</small></strong><span class="forest-metric-note">최근 7일 합계</span></div>
+        </a>
+    </section>
+    <div class="forest-dashboard-middle">
+        <section class="ui-panel forest-chart-panel">
+            <div class="forest-section-heading"><h2><img src="/assets/forest/icons/weight.svg" alt="">최근 7일 체중 변화</h2><span class="forest-period">최근 7일</span></div>
+            <figure class="ui-chart">
+                <figcaption><span>체중 기록</span>{% if chartRecords %}<strong>{{ chartRecords[0]['health_record_weight'] }} → {{ chartRecords[-1]['health_record_weight'] }} kg</strong>{% endif %}</figcaption>
+                {% if chartPoints %}
+                <svg viewBox="0 0 610 165" role="img" aria-label="최근 7일 체중 기록">
+                    <defs><linearGradient id="forest-weight-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#88ac74" stop-opacity="0.23"/><stop offset="100%" stop-color="#88ac74" stop-opacity="0"/></linearGradient></defs>
+                    <text class="forest-axis-unit" x="0" y="12">(kg)</text>
+                    {% for ratio in [0, 0.333333, 0.666667, 1] %}<text class="forest-axis-value" x="23" y="{{ 40 + ratio * 90 }}" text-anchor="end">{{ (weight_max - (weight_max - weight_min) * ratio) | round(1) }}</text>{% endfor %}
+                    <g transform="translate(35 6)">
+                    <path class="ui-chart-gridline" d="M25 30H535M25 60H535M25 90H535M25 120H535"/>
+                    {% for dot in chartDots %}<path class="forest-chart-vertical" d="M{{ dot['x'] }} 25V120"/>{% endfor %}
+                    {% if chartDots | length > 1 %}<polygon class="forest-chart-area" points="{{ chartDots[0]['x'] }},120 {{ chartPoints }} {{ chartDots[-1]['x'] }},120"/>{% endif %}
+                    <polyline class="ui-chart-line" points="{{ chartPoints }}"/>
+                    <g class="ui-chart-dots">{% for dot in chartDots %}<circle cx="{{ dot['x'] }}" cy="{{ dot['y'] }}" r="4.5"/>{% endfor %}</g>
+                    {% for dot in chartDots %}{% if loop.index0 < chartRecords | length %}<text class="forest-chart-point-value" x="{{ dot['x'] }}" y="{{ dot['y'] - 10 }}" text-anchor="middle">{{ chartRecords[loop.index0]['health_record_weight'] | float | round(1) }}</text>{% endif %}{% endfor %}
+                    </g>
+                </svg>
+                <div class="ui-chart-labels forest-chart-labels">{% for chart_date in chartDates %}<span>{{ chart_date }}</span>{% endfor %}</div>
+                {% else %}<div class="forest-empty-chart">최근 7일 체중 기록이 없습니다.</div>{% endif %}
+            </figure>
+        </section>
+        <section class="ui-panel forest-summary-panel">
+            <div class="forest-section-heading"><h2><img src="/assets/forest/icons/heart.svg" alt="">나의 건강 요약</h2><a href="/health/overview">전체 보기 →</a></div>
+            <a class="forest-summary-row" href="/health/body"><span class="forest-summary-icon"><img src="/assets/forest/icons/height.svg" alt=""></span><div><strong>신체정보</strong><p>최근 측정한 신장</p></div><span class="forest-summary-value">{% if health.get('health_record_height') != none %}{{ health['health_record_height'] }} cm{% else %}기록 없음{% endif %}</span></a>
+            <a class="forest-summary-row" href="/mypage/exercise/records"><span class="forest-summary-icon"><img src="/assets/forest/icons/exercise.svg" alt=""></span><div><strong>운동 기록</strong><p>꾸준한 움직임을 기록해요</p></div><span class="forest-summary-value">{{ exercise_weeks | length }}건</span></a>
+            <a class="forest-summary-row" href="/mypage/meal/records"><span class="forest-summary-icon"><img src="/assets/forest/icons/meal.svg" alt=""></span><div><strong>식단 기록</strong><p>먹은 음식과 영양을 확인해요</p></div><span class="forest-summary-value">{{ meal_weeks | length }}건</span></a>
+        </section>
+    </div>
+    <section class="ui-panel forest-exercise-panel" aria-labelledby="forest-exercise-title">
+        <div class="forest-section-heading"><h2 id="forest-exercise-title"><img src="/assets/forest/icons/exercise.svg" alt="">최근 7일 운동 시간</h2><span class="forest-period">주간 합계 {{ exercise_minutes }}분</span></div>
+        {% if exercise_values %}
+        <div class="ui-bars forest-exercise-bars" role="img" aria-label="최근 7일 운동 시간">
+            {% for minutes in exercise_values %}<span style="--bar:{{ minutes / exercise_scale * 100 }}%" title="{{ minutes }}분" data-minutes="{{ minutes }}" tabindex="0"></span>{% endfor %}
+        </div>
+        <div class="ui-chart-labels ui-exercise-labels">{% for day in userExerciseDay | default([], true) %}<span>{{ day }}</span>{% endfor %}</div>
+        {% else %}<p class="forest-empty-chart">최근 운동 기록이 없습니다.</p>{% endif %}
+    </section>
+    <section class="forest-recommend-section" aria-labelledby="forest-recommend-title">
+        <div class="forest-section-heading"><h2 id="forest-recommend-title"><img src="/assets/forest/icons/leaf.svg" alt="">오늘의 추천</h2><a href="/health/overview">더 많은 추천 보기 →</a></div>
+        <div class="forest-recommend-grid">
+            <article class="forest-recommend-card"><img src="/assets/forest/meal-bowl.png" alt="현미밥과 닭가슴살, 채소를 담은 식단 예시" width="512" height="512"><div class="forest-recommend-copy"><span class="forest-recommend-tag">식단 둘러보기</span><h3>균형 잡힌 한 끼</h3><p>내 목표에 맞는 식단과 영양정보를 살펴보세요.</p><a class="ui-button ui-button-primary" href="/health/meal">식단 보기&nbsp; →</a></div></article>
+            <article class="forest-recommend-card"><img src="/assets/forest/forest-walk.png" alt="햇빛이 비치는 숲길을 걷는 운동 예시" width="512" height="512"><div class="forest-recommend-copy"><span class="forest-recommend-tag">운동 둘러보기</span><h3>기분 좋은 움직임</h3><p>나의 운동 목표와 경험에 맞는 활동을 확인해 보세요.</p><a class="ui-button ui-button-primary" href="/health/exercise">운동 보기&nbsp; →</a></div></article>
+        </div>
+    </section>
+    <section class="ui-panel forest-records">
+        <details>
+            <summary class="forest-record-heading"><h2>이번 주 기록 자세히 보기</h2><span class="forest-record-counts"><span>건강 {{ health_weeks | length }}건</span><span>운동 {{ exercise_weeks | length }}건</span><span>식단 {{ meal_weeks | length }}건</span></span></summary>
+            <div class="ui-sample-list">
+                <div class="ui-sample-row"><div><strong>건강 기록</strong>{% for record in health_weeks %}<small>{{ record }}</small>{% else %}<small>최근 기록이 없습니다.</small>{% endfor %}</div><b>{{ health_weeks | length }}건</b></div>
+                <div class="ui-sample-row"><div><strong>운동 기록</strong>{% for record in exercise_weeks %}<small>{{ record }}</small>{% else %}<small>최근 기록이 없습니다.</small>{% endfor %}</div><b>{{ exercise_weeks | length }}건</b></div>
+                <div class="ui-sample-row"><div><strong>식단 기록</strong>{% for record in meal_weeks %}<small>{{ record }}</small>{% else %}<small>최근 기록이 없습니다.</small>{% endfor %}</div><b>{{ meal_weeks | length }}건</b></div>
+            </div>
+        </details>
+    </section>
+</div>
+{% endblock %}
+

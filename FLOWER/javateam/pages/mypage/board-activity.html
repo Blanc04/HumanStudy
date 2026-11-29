@@ -1,0 +1,37 @@
+{% extends 'pages/layout.html' %}
+{% block page_title %}<title>{{ '내가 쓴 게시글' if mode == 'posts' else '내가 쓴 댓글' }} | JAVA</title>{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="/css/mypage.css">{% endblock %}
+{% block content %}
+<!-- 추가: 로그인 회원의 게시글·댓글 목록 -->
+<div class="page-heading"><p class="eyebrow">MYPAGE</p>
+    <h1>{{ '내가 쓴 게시글' if mode == 'posts' else '내가 쓴 댓글' }}</h1>
+    <p>내가 남긴 내용을 확인하고 원문으로 이동하세요.</p></div>
+<nav class="ui-tabs" aria-label="내 활동 메뉴">
+    <a href="/mypage/account">회원정보·목표</a>
+    <a href="/mypage/posts" class="{{ 'is-active' if mode == 'posts' else '' }}">내가 쓴 게시글</a>
+    <a href="/mypage/comments" class="{{ 'is-active' if mode == 'comments' else '' }}">내가 쓴 댓글</a>
+</nav>
+<section class="ui-panel">
+    <div class="ui-panel-title"><h2>{{ '게시글' if mode == 'posts' else '댓글' }} {{ total }}건</h2></div>
+    {% if items %}
+    <div class="ui-table-scroll"><table class="ui-table"><thead><tr>
+        <th scope="col">게시판</th><th scope="col">{{ '제목' if mode == 'posts' else '댓글·원문' }}</th>
+        <th scope="col">작성일</th>{% if mode == 'posts' %}<th scope="col">댓글 수</th>{% endif %}
+    </tr></thead><tbody>
+    {% for item in items %}
+    <tr><td>{{ item.category_name }}</td><td>
+        <a class="ui-table-link" href="{{ item.board_url }}">{{ item.board_title if mode == 'posts' else item.comment_content|truncate(100) }}</a>
+        {% if mode == 'comments' %}<p class="ui-caption">원문: {{ item.board_title }}</p>{% endif %}
+        </td><td>{{ item.board_created_at if mode == 'posts' else item.comment_created_at }}</td>
+        {% if mode == 'posts' %}<td>{{ item.comment_count }}</td>{% endif %}</tr>
+    {% endfor %}
+    </tbody></table></div>
+    <nav class="ui-pagination" aria-label="페이지 선택">
+        {% if page > 1 %}<a class="ui-page-control" href="/mypage/{{ mode }}?page={{ page - 1 }}">이전</a>{% else %}<span class="ui-page-control" aria-disabled="true">이전</span>{% endif %}
+        <span class="ui-page-number is-active">{{ page }} / {{ total_pages }}</span>
+        {% if page < total_pages %}<a class="ui-page-control" href="/mypage/{{ mode }}?page={{ page + 1 }}">다음</a>{% else %}<span class="ui-page-control" aria-disabled="true">다음</span>{% endif %}
+    </nav>
+    {% else %}<p class="ui-empty">{{ '작성한 게시글이 없습니다.' if mode == 'posts' else '작성한 댓글이 없습니다. 삭제된 댓글은 목록에서 제외됩니다.' }}</p>{% endif %}
+    <a class="ui-button ui-button-ghost" href="/mypage/account">마이페이지로 돌아가기</a>
+</section>
+{% endblock %}

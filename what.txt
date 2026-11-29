@@ -1,0 +1,22 @@
+<div class="header-actions">
+
+    {% if request.session.get("user_id") %}
+
+        <span class="member-label">
+            {{ request.session.get("user_id") }} 님
+        </span>
+
+        <a href="/mypage">마이페이지</a>
+
+        <form action="/auth/logout" method="post">
+            <button type="submit">로그아웃</button>
+        </form>
+
+    {% else %}
+
+        <a href="/auth/login">로그인</a>
+        <a href="/auth/terms" class="join">회원가입</a>
+
+    {% endif %}
+
+</div>

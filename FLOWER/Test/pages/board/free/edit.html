@@ -1,0 +1,140 @@
+
+{% extends "pages/layout/layout.html" %}
+
+{% block title %}자유게시판 게시글 수정 | FLOWER{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="/css/board/pages.css" />
+{% endblock %}
+
+{% block content %}
+
+<div class="container service-page">
+
+  <p class="breadcrumb">
+    <a href="/">홈</a>
+    <span>/</span>
+    게시글 수정
+  </p>
+
+  <section class="content-card">
+
+    <h2>게시글 수정</h2>
+
+    <form method="post" action="/board/free/edit">
+
+      <!-- 게시글 번호 전달 -->
+      <input
+        type="hidden"
+        name="board_code"
+        value="{{ result['board_code'] }}"
+      >
+
+      <!-- 제목 -->
+      <div class="field">
+        <label for="post-title">제목</label>
+
+        <input
+          class="input"
+          id="post-title"
+          name="board_title"
+          type="text"
+          value="{{ result['board_title'] }}"
+          placeholder="제목을 입력해 주세요"
+          required
+        />
+      </div>
+
+      <!-- 본문 -->
+      <div class="field">
+        <label for="post-content">본문</label>
+
+        <textarea
+          class="textarea"
+          id="post-content"
+          name="board_content"
+          rows="5"
+          placeholder="여행 이야기를 들려주세요."
+          required
+        >{{ result['board_content'] }}</textarea>
+      </div>
+
+      <!-- 첨부파일 -->
+      <div class="field">
+        <label for="attachment">첨부파일</label>
+
+        <input
+          class="input"
+          type="file"
+          id="attachment"
+          name="attachment"
+          multiple
+        />
+
+        <p class="field-help">
+          실제 파일 업로드는 백엔드 연결이 필요합니다.
+        </p>
+
+        <div class="attachment-row">
+          <span>여행_메모.pdf · 예시</span>
+
+          <button
+            type="button"
+            class="button button--small"
+            data-action="remove-attachment"
+          >
+            첨부파일 삭제
+          </button>
+        </div>
+      </div>
+
+      <!-- 공개 여부 -->
+      <div class="field">
+
+        <label for="visibility">공개 여부</label>
+        
+        <select
+          class="select"
+          id="visibility"
+          name="board_private"
+        >
+          <option value="0"
+            {% if result['board_private'] == 0 %}selected{% endif %}>
+            공개
+          </option>
+
+          <option value="1"
+            {% if result['board_private'] == 1 %}selected{% endif %}>
+            비공개
+          </option>
+        </select>
+
+      </div>
+
+      <!-- 버튼 -->
+      <div class="form-actions">
+
+        <a class="button" href="/board/free">
+          수정 취소
+        </a>
+
+        <button
+          type="submit"
+          class="button button--primary"
+        >
+          수정 내용 저장
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script src="/js/board/free/edit.js" defer></script>
+{% endblock %}

@@ -1,0 +1,253 @@
+{% extends 'pages/admin-layout.html' %}
+
+{% block page_title %}
+<title>게시판 관리 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/admin.css">
+<script src="/assets/js/admin_board.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <p class="eyebrow">ADMIN</p>
+    <h1>게시판 관리</h1>
+    <p>건강·운동·식단 게시글을 확인하세요.</p>
+</div>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>게시글 관리</h2>
+    </div>
+    <div class="ui-toolbar">
+        <label>게시판
+            <select name="category">
+                <option value="" {% if category == none %}selected{% endif %}>전체</option>
+                <option value="903" {% if category == 903 %}selected{% endif %}>건강정보</option>
+                <option value="904" {% if category == 904 %}selected{% endif %}>운동정보</option>
+                <option value="905" {% if category == 905 %}selected{% endif %}>식단정보</option>
+            </select>
+        </label>
+        <form role="search" data-form="admin-board-search" action="/admin/boards" method="get">
+            <input type="hidden" name="page" value="1">
+            {% if category != none %}
+            <input type="hidden" name="category" value="{{ category }}">
+            {% endif %}
+            <input name="keyword" type="search" aria-label="게시글 검색" placeholder="게시글 제목 또는 내용 검색" {% if keyword %}value="{{keyword}}"{% endif %}>
+            <button type="submit">검색</button>
+        </form>
+    </div>
+    {% if keyword and keyword|trim %}
+    <div class="board-search-result" role="status">
+        {% if category == 903 %}
+        <strong>건강 게시판</strong>
+        {% elif category == 904 %}
+            <strong>운동 게시판</strong>
+        {% elif category == 905 %}
+            <strong>식단 게시판</strong>
+        {% else %}
+            <strong>전체 게시판</strong>
+        {% endif %} 
+        <strong>‘{{ keyword }}’</strong>로 검색한 결과입니다.
+    </div>
+    {% endif %}
+    <div class="ui-table-scroll">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th>게시판</th>
+                    <th>제목</th>
+                    <th>작성자</th>
+                    <th>작성일</th>
+                    <!-- <th>관리</th> -->
+                </tr>
+            </thead>
+            <tbody>
+                {% for boards in board_result %}
+                <tr>
+                    <td>{{ boards['category_name'] }}</td>
+                    <td>
+                        <button type="button" class="ui-table-link" 
+                        data-modal-open="board-manage"
+                        data-user-name="{{boards['user_name']}}"
+                        data-board-created="{{ boards['board_created_at'] }}"
+                        data-board-category="{{ boards['category_code'] }}"
+                        data-board-title="{{ boards['board_title'] }}"
+                        data-board-content="{{ boards['board_content'] }}"
+                        data-board-code="{{ boards['board_code'] }}">
+                            {{ boards['board_title'] }}
+                        </button>
+                    </td>
+                    <!-- <td>{{ boards['board_title'] }}</td> -->
+                    <td>{{boards['user_name']}}</td>
+                    <td>{{ boards['board_created_at'] }}</td>
+                    <!-- <td>
+                        <button type="button" class="ui-table-link" 
+                        data-modal-open="board-manage"
+                        data-user-name="{{boards['user_name'] or ''}}"
+                        data-board-created="{{ boards['board_created_at'] }}"
+                        data-board-category="{{ boards['category_code'] }}"
+                        data-board-title="{{ boards['board_title'] }}"
+                        data-board-content="{{ boards['board_content'] }}"
+                        data-board-code="{{ boards['board_code'] }}">
+                            상세
+                        </button>
+                    </td> -->
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<nav class="ui-pagination" aria-label="게시글 페이지 선택">
+    {% if page > 1 %}
+        <a class="ui-page-control"
+           href="/admin/boards?page={{ page - 1 }}{% if category != none %}&amp;category={{ category }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}">
+            이전
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            이전
+        </span>
+    {% endif %}
+
+    {% for i in range(1, total_page + 1) %}
+        <a class="ui-page-number{% if i == page %} is-active{% endif %}"
+           href="/admin/boards?page={{ i }}{% if category != none %}&amp;category={{ category }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}"
+           {% if i == page %}aria-current="page"{% endif %}>
+            {{ i }}
+        </a>
+    {% endfor %}
+
+    {% if page < total_page %}
+        <a class="ui-page-control"
+           href="/admin/boards?page={{ page + 1 }}{% if category != none %}&amp;category={{ category }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}">
+            다음
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            다음
+        </span>
+    {% endif %}
+</nav>
+<!-- 관리자 게시글 수정·삭제 모달 -->
+<div class="ui-modal" id="board-manage" role="dialog" aria-modal="true" aria-labelledby="board-manage-title"
+    aria-hidden="true">
+    <div class="ui-modal-backdrop" data-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="board-manage-title">게시글 관리</h2>
+
+            <button type="button" class="ui-icon-button" id="board-manage-close" aria-label="게시글 관리 닫기"
+                data-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>카테고리와 제목, 내용을 수정할 수 있습니다.</p>
+
+        <!-- 상세 조회 결과를 표시할 영역 -->
+        <dl class="ui-detail-meta">
+            <div>
+                <dt>작성자</dt>
+                <dd id="board-manage-author">—</dd>
+            </div>
+            <div>
+                <dt>작성일</dt>
+                <dd id="board-manage-created-at">—</dd>
+            </div>
+        </dl>
+
+        <form
+            id="board-manage-form"
+            action="/admin/boards/update"
+            method="post"
+        >
+            <!-- 수정·삭제 대상 게시글 번호 -->
+            <input type="hidden" id="board-manage-code" name="board_code" value="">
+
+            <div class="ui-field">
+                <label for="board-manage-category">카테고리</label>
+                <select id="board-manage-category" name="category_code" required>
+                    <option value="" disabled selected>카테고리 선택</option>
+                    <option value="903">건강정보</option>
+                    <option value="904">운동정보</option>
+                    <option value="905">식단정보</option>
+                </select>
+            </div>
+
+            <!-- <div class="ui-field">
+                <label for="board-manage-subject">제목</label>
+                <input type="text" id="board-manage-subject" name="board_title" maxlength="255"
+                    placeholder="게시글 제목을 입력해 주세요." required>
+            </div>
+
+            <div class="ui-field">
+                <label for="board-manage-content">내용</label>
+                <textarea id="board-manage-content" name="board_content" rows="8" placeholder="게시글 내용을 입력해 주세요."
+                    required></textarea>
+            </div> -->
+            <div class="board-readonly-field">
+                <span class="board-readonly-label">제목</span>
+                <div id="board-manage-subject"
+                    class="board-readonly-box"></div>
+            </div>
+
+            <div class="board-readonly-field">
+                <span class="board-readonly-label">내용</span>
+                <div id="board-manage-content"
+                    class="board-readonly-box board-readonly-content"></div>
+            </div>
+
+            <!-- 오류 발생 시 문구를 채우고 hidden을 해제 -->
+            <p id="board-manage-error" role="alert" hidden></p>
+
+            <p>
+                게시글을 삭제하면 해당 게시글의 댓글과 추천·비추천도
+                함께 삭제됩니다.
+            </p>
+
+            <div class="ui-modal-actions">
+                <button
+                    type="submit"
+                    form="board-delete-form"
+                    class="ui-button ui-button-ghost"
+                    id="board-manage-delete"
+                >
+                    삭제
+                </button>
+
+                <button type="button" class="ui-button ui-button-ghost" id="board-manage-cancel" data-modal-close>
+                    닫기
+                </button>
+
+                <!-- <button
+                    type="submit"
+                    class="ui-button ui-button-primary"
+                    id="board-manage-save"
+                >
+                    수정 저장
+                </button> -->
+                <button type="submit"
+                    class="ui-button ui-button-primary"
+                    id="board-manage-save">
+                    카테고리 변경
+                </button>
+            </div>
+        </form>
+        <form
+            id="board-delete-form"
+            action="/admin/boards/delete"
+            method="post"
+        >
+            <input
+                type="hidden"
+                id="board-delete-code"
+                name="board_code"
+            >
+        </form>
+    </div>
+</div>
+{% endblock %}

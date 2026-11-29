@@ -1,0 +1,91 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>게시판 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/board.css">
+{% endblock %}
+
+{% block content %}
+{# 기존
+<p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p>
+#}
+<div class="page-heading">
+    <p class="eyebrow">BOARD</p>
+    <h1>게시판</h1>
+    <p>건강·운동·식단 정보를 함께 나눠요.</p>
+</div>
+<nav class="ui-tabs" aria-label="페이지 메뉴">
+    <a href="/board/index" class="is-active" aria-current=page>전체</a>
+    <a href="/board/health/1" class="" >건강정보</a>
+    <a href="/board/exercise/1" class="" >운동정보</a>
+    <a href="/board/meal/1" class="" >식단정보</a>
+</nav>
+<div class="ui-grid ui-grid-three">
+    <a class="ui-feature tone-mint" href="/board/health/1">
+        <img src="/assets/icons/body.svg" alt="">
+        <span>
+            <strong>건강정보 게시판</strong>
+            <small>건강에 관한 경험을 나눠요.</small>
+        </span>
+        <img class="ui-arrow" src="/assets/icons/direction.svg" alt="">
+    </a>
+    <a class="ui-feature tone-blue" href="/board/exercise/1">
+        <img src="/assets/icons/move.svg" alt="">
+        <span>
+            <strong>운동정보 게시판</strong>
+            <small>운동 계획과 방법을 공유해요.</small>
+        </span>
+        <img class="ui-arrow" src="/assets/icons/direction.svg" alt="">
+    </a>
+    <a class="ui-feature tone-peach" href="/board/meal/1">
+        <img src="/assets/icons/meal.svg" alt="">
+        <span>
+            <strong>식단정보 게시판</strong>
+            <small>식사와 영양 이야기를 나눠요.</small>
+        </span>
+        <img class="ui-arrow" src="/assets/icons/direction.svg" alt="">
+    </a>
+</div>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>최근 게시글</h2>
+    </div>
+    <div class="ui-sample-list">
+        {% for board in board_list %}
+        <div class="ui-sample-row">
+            <div>
+                <strong>{{board.board_title}}</strong>
+                <small>{{board.category_name}} · {{ board.user_name|board_name }} · {{board.board_created_at}}</small>
+            </div>
+            <b>댓글 {{board.board_comment_count}}</b>
+        </div>
+        {% endfor %}
+        <!-- <div class="ui-sample-row">
+            <div>
+                <strong>운동 전 스트레칭은 어떻게 하시나요?</strong>
+                <small>운동정보 · 김하늘 · 2026.09.30</small>
+            </div>
+            <b>댓글 2</b>
+        </div>
+        <div class="ui-sample-row">
+            <div>
+                <strong>단백질이 충분한 점심 메뉴를 추천해 주세요</strong>
+                <small>식단정보 · 이서준 · 2026.09.29</small>
+            </div>
+            <b>댓글 3</b>
+        </div>
+        <div class="ui-sample-row">
+            <div>
+                <strong>수면 습관을 바꾸고 싶어요</strong>
+                <small>건강정보 · 박지민 · 2026.09.28</small>
+            </div>
+            <b>댓글 1</b>
+        </div>
+    </div> -->
+    <!-- 추가: 실제 최근 게시글 목록 닫기 -->
+    </div>
+</section>
+{% endblock %}

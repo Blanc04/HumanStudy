@@ -1,0 +1,263 @@
+.ui-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(180px, .6fr);
+    align-items: center;
+    gap: 16px;
+    min-height: 240px;
+    margin-bottom: 24px;
+    padding: 29px 35px;
+    overflow: hidden;
+    border: 1px solid #f1e8e0;
+    border-radius: 30px;
+    background: linear-gradient(112deg, #fff2e8, #fff9eb 61%, #e9f7f0)
+}
+
+.ui-hero h2 {
+    margin: 8px 0;
+    color: #2b3b3e;
+    font-size: clamp(27px, 3vw, 41px);
+    line-height: 1.25;
+    letter-spacing: -.06em
+}
+
+.ui-hero p {
+    margin: 8px 0 21px;
+    color: #6e8279;
+    font-size: 13px
+}
+
+.ui-hero>img {
+    width: min(100%, 210px);
+    max-height: 210px;
+    object-fit: contain;
+    justify-self: center
+}
+
+.ui-hero-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 16px;
+    border-radius: 999px;
+    background: #347a62;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800
+}
+
+.ui-hero-link img {
+    width: 17px;
+    height: 17px;
+    filter: brightness(0) invert(1)
+}
+
+@media(max-width:650px) {
+    .ui-hero {
+        grid-template-columns: 1fr;
+        min-height: 0;
+        padding: 26px 23px
+    }
+
+    .ui-hero>img {
+        width: 125px;
+        justify-self: end;
+        margin-top: -20px
+    }
+}
+
+.ui-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px
+}
+
+.ui-chart {
+    min-width: 0;
+    margin: 0;
+    padding: 18px;
+    border: 1px solid #dfebe5;
+    border-radius: 16px;
+    background: #f8fcfa
+}
+
+.ui-chart figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #304b45;
+    font-size: 13px;
+    font-weight: 700
+}
+
+.ui-chart svg {
+    display: block;
+    width: 100%;
+    height: 150px;
+    margin-top: 10px
+}
+
+.ui-chart-gridline {
+    fill: none;
+    stroke: #dae8e1;
+    stroke-width: 1
+}
+
+.ui-chart-line {
+    fill: none;
+    stroke: #2d8064;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round
+}
+
+.ui-chart-dots {
+    fill: #2d8064
+}
+
+.ui-chart-labels {
+    display: flex;
+    justify-content: space-between;
+    color: #668076;
+    font-size: 11px
+}
+
+.ui-bars {
+    height: 150px;
+    display: flex;
+    align-items: end;
+    justify-content: space-around;
+    gap: 12px;
+    padding: 12px 15px 0;
+    border-bottom: 1px solid #dae8e1
+}
+
+.ui-bars span {
+    display: block;
+    width: 11%;
+    height: var(--bar);
+    min-height: 3px;
+    background: linear-gradient(#70bba4, #2d8064);
+    border-radius: 5px 5px 0 0
+}
+
+@media(max-width:700px) {
+    .ui-chart-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+/* 건강 요약: 화면 너비가 아니라 카드 안의 실제 공간에 맞춰 배치 */
+.ui-panel .ui-sample-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), 1fr));
+    gap: 10px;
+}
+
+.ui-panel .ui-sample-stat {
+    min-width: 0;
+    padding: 13px 12px;
+}
+
+.ui-panel .ui-sample-stat strong {
+    display: block;
+    font-size: clamp(16px, 1.3vw, 20px);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-panel .ui-sample-stat small {
+    display: block;
+    margin-top: 5px;
+}
+
+.ui-bars > span {
+    position: relative;
+}
+
+.ui-bars > span::after {
+    content: attr(data-minutes) "분";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #263746;
+    color: white;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ui-bars > span:hover::after,
+.ui-bars > span:focus-visible::after {
+    opacity: 1;
+}
+
+.ui-bars,
+.ui-exercise-labels {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+.ui-bars {
+    align-items: end;
+}
+
+.ui-bars > span {
+    width: 70%;
+    max-width: 42px;
+    justify-self: center;
+}
+
+.ui-exercise-labels span {
+    text-align: center;
+}
+
+/* Forest welcome. Optional file: /assets/forest/forest-banner.jpg */
+.ui-hero {
+  position: relative; isolation: isolate;
+  grid-template-columns: minmax(0,1.15fr) minmax(100px,.85fr);
+  min-height: 255px; padding: 32px 36px; border-radius: 22px;
+  border: 1px solid #dce6d0; background-color: #eef3e1;
+  background-image: linear-gradient(90deg,#eef3e1 0%,rgba(238,243,225,.98) 38%,rgba(238,243,225,.65) 58%,rgba(238,243,225,.08) 100%), url('/assets/forest/forest-banner.jpg');
+  background-position: center; background-size: cover;
+}
+.ui-hero > div { position: relative; z-index: 1; }
+.ui-hero > img { visibility: hidden; }
+.ui-hero::after {
+  content: ""; position: absolute; right: 25px; bottom: 0;
+  width: 145px; height: 175px; opacity: .18; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 180'%3E%3Cpath d='M70 180Q68 90 110 15' fill='none' stroke='%236c8b52' stroke-width='3'/%3E%3Cpath d='M83 126Q8 108 23 59Q73 63 83 126M92 98Q146 87 144 42Q104 43 92 98M103 61Q58 40 73 5Q106 14 103 61' fill='%236c8b52'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.ui-hero h2 { color: #173d2b; font-size: clamp(25px,2.8vw,38px); max-width: 570px; }
+.ui-hero p { color: #536c4e; font-size: 14px; }
+.ui-kicker { color: #668453; letter-spacing: .12em; font-size: 11px; font-weight: 800; }
+.ui-hero-link { background: #23563f; padding: 12px 20px; box-shadow: 0 4px 10px rgba(35,86,63,.12); }
+.ui-hero-link:hover { background: #193f2e; }
+.ui-chart { background: #fbfcf8; border-color: #e0e8d8; border-radius: 18px; }
+.ui-chart figcaption { color: #33573d; flex-wrap: wrap; }
+.ui-chart-line { stroke: #548565; stroke-width: 3; }
+.ui-chart-dots { fill: #548565; stroke: #fff; stroke-width: 1.5; }
+.ui-chart-gridline { stroke: #e2e9dc; }
+.ui-chart-labels { color: #74836e; gap: 3px; font-variant-numeric: tabular-nums; }
+.ui-bars span { background: linear-gradient(#a6c08b,#4e7f5b); }
+/* Optional HTML recommendation cards documented in the guide. */
+.forest-recommend-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.forest-recommend-card { display: grid; grid-template-columns: minmax(130px,.85fr) minmax(0,1.15fr); overflow: hidden; background: var(--forest-surface); border: 1px solid var(--line); border-radius: 20px; }
+.forest-recommend-card > img { display: block; width: 100%; height: 100%; min-height: 225px; object-fit: cover; }
+.forest-recommend-copy { padding: 22px; }
+.forest-recommend-copy h3 { margin: 8px 0; font-size: 19px; }
+.forest-recommend-copy p { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.forest-recommend-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #fbe9dc; color: #905c3d; font-size: 11px; font-weight: 700; }
+@media(max-width:1000px) { .forest-recommend-grid { grid-template-columns: 1fr; } }
+@media(max-width:650px) {
+  .ui-hero { grid-template-columns: 1fr; min-height: 230px; padding: 25px 22px; background-image: linear-gradient(90deg,rgba(238,243,225,.98),rgba(238,243,225,.88)),url('/assets/forest/forest-banner.jpg'); }
+  .ui-hero > img { display: none; }
+  .ui-chart-labels { font-size: 10px; }
+  .forest-recommend-card { grid-template-columns: 1fr; }
+  .forest-recommend-card > img { height: 180px; min-height: 0; }
+}

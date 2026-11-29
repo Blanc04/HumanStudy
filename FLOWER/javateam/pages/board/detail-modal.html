@@ -1,0 +1,401 @@
+<!-- 게시글 상세 · 추천 · 댓글 공통 모달 -->
+<div class="ui-modal" id="board-detail" role="dialog" aria-modal="true" aria-labelledby="board-detail-title"
+    aria-hidden="true">
+
+    <!-- 추가: 이름과 분리한 로그인 사용자 코드 -->
+    <input type="hidden" id="board-login-user-code" value="{{ request.session.get('user_code') or '' }}">
+    <div class="ui-modal-backdrop" data-board-detail-close></div>
+
+    <div class="ui-modal-box board-detail-box">
+        <div class="ui-modal-heading">
+            <h2 id="board-detail-title">게시글 상세</h2>
+
+            <button type="button" class="ui-icon-button" aria-label="게시글 상세 닫기" data-board-detail-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <article>
+            <span class="board-detail-category" id="board-detail-category"></span>
+
+            <h3 class="board-detail-subject" id="board-detail-subject"></h3>
+
+            <dl class="ui-detail-meta">
+                <div>
+                    <dt>작성자</dt>
+                    <dd id="board-detail-author"></dd>
+                </div>
+                <div>
+                    <dt>작성일</dt>
+                    <dd id="board-detail-created"></dd>
+                </div>
+                <div>
+                    <dt>조회수</dt>
+                    <dd id="board-detail-views"></dd>
+                </div>
+            </dl>
+
+            <div class="board-detail-content" id="board-detail-content"></div>
+
+            <div class="board-detail-reactions" role="group" aria-label="게시글 추천 또는 비추천">
+
+                <button type="button" class="ui-button ui-button-ghost board-reaction-button" id="board-detail-up"
+                    data-reaction-type="추천" aria-pressed="false">
+                    추천
+                    <span id="board-detail-up-count"></span>
+                </button>
+
+                <button type="button" class="ui-button ui-button-ghost board-reaction-button" id="board-detail-down"
+                    data-reaction-type="비추천" aria-pressed="false">
+                    비추천
+                    <span id="board-detail-down-count"></span>
+                </button>
+            </div>
+            <div class="board-manage-tools" id="board-post-owner-actions" hidden>
+
+                <details class="board-manage-item">
+                    <summary class="board-manage-link">게시글 수정</summary>
+
+                    <div class="board-manage-panel">
+                        <h4>게시글 수정</h4>
+                        <p class="board-manage-description">
+                            제목과 내용을 확인한 뒤 저장해주세요.
+                        </p>
+
+                        <form id="board-post-edit-form" action="/board/edit" method="POST">
+                            <input type="hidden" id="board-post-edit-code" name="board_code">
+
+                            <div class="ui-field">
+                                <label for="board-post-edit-title">제목</label>
+                                <input type="text" id="board-post-edit-title" name="board_title" maxlength="255"
+                                    required>
+                            </div>
+
+                            <div class="ui-field">
+                                <label for="board-post-edit-content">내용</label>
+                                <textarea id="board-post-edit-content" name="board_content" rows="7"
+                                    required></textarea>
+                            </div>
+
+                            <p id="board-post-edit-error" class="board-manage-error" role="alert" hidden></p>
+
+                            <div class="board-manage-buttons">
+                                <button type="submit" class="ui-button ui-button-primary" data-board-post-update>
+                                    변경 저장
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </details>
+
+                <details class="board-manage-item">
+                    <summary class="board-manage-link board-manage-danger">
+                        게시글 삭제
+                    </summary>
+
+                    <div class="board-manage-panel board-delete-panel">
+                        <h4>게시글을 삭제할까요?</h4>
+                        <p class="board-manage-description">
+                            삭제할 게시글이 맞는지 확인해주세요.
+                        </p>
+
+                        <input type="hidden" id="board-post-delete-code" name="board_code">
+
+                        <p id="board-post-delete-error" class="board-manage-error" role="alert" hidden></p>
+
+                        <div class="board-manage-buttons">
+                            <button type="button" class="ui-button board-delete-button" data-board-post-delete>
+                                삭제하기
+                            </button>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </article>
+
+        <section class="board-detail-comments" aria-labelledby="board-comment-heading">
+
+            <div class="board-comment-heading">
+                <h3 id="board-comment-heading">
+                    댓글 <span id="board-detail-comment-count"></span>
+                </h3>
+            </div>
+
+            <!-- JS에서 조회한 댓글을 이 목록에 넣습니다 -->
+            <ul class="board-comment-list" id="board-comment-list"></ul>
+
+            <p class="board-comment-empty" id="board-comment-empty">
+                아직 댓글이 없습니다. 첫 댓글을 남겨보세요.
+            </p>
+
+            <!-- 댓글 한 개의 틀: JS에서 복사한 뒤 값을 채웁니다 -->
+            <template id="board-comment-template">
+                <li class="board-comment-item">
+                    <div class="board-comment-meta">
+                        <strong class="board-comment-author"></strong>
+                        <time class="board-comment-created"></time>
+                    </div>
+
+                    <p class="board-comment-text"></p>
+
+                    <button type="button" class="ui-table-link" data-comment-reply data-comment-code=""
+                        data-comment-user-name="">
+                        답글
+                    </button>
+                    <div class="board-manage-tools board-comment-manage" data-comment-owner-actions hidden>
+
+                        <details class="board-manage-item">
+                            <summary class="board-manage-link">댓글 수정</summary>
+
+                            <div class="board-manage-panel">
+                                <h4>댓글 수정</h4>
+
+                                <form data-comment-edit-form>
+                                    <input type="hidden" name="comment_code" data-comment-edit-code>
+
+                                    <label class="board-comment-edit-label">
+                                        <span>댓글 내용</span>
+
+                                        <textarea name="comment_content" rows="3" data-comment-edit-content
+                                            required></textarea>
+                                    </label>
+
+                                    <p class="board-manage-error" data-comment-edit-error role="alert" hidden></p>
+
+                                    <div class="board-manage-buttons">
+                                        <button type="button" class="ui-button ui-button-primary" data-comment-update
+                                            data-comment-code="">
+                                            변경 저장
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </details>
+
+                        <details class="board-manage-item">
+                            <summary class="board-manage-link board-manage-danger">
+                                댓글 삭제
+                            </summary>
+
+                            <div class="board-manage-panel board-delete-panel">
+                                <h4>댓글을 삭제할까요?</h4>
+                                <p class="board-manage-description">
+                                    선택한 댓글을 확인한 뒤 삭제해주세요.
+                                </p>
+
+                                <p class="board-manage-error" data-comment-delete-error role="alert" hidden></p>
+
+                                <div class="board-manage-buttons">
+                                    <button type="button" class="ui-button board-delete-button" data-comment-delete
+                                        data-comment-code="">
+                                        삭제하기
+                                    </button>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </li>
+            </template>
+
+            <form id="board-comment-form" action="/board/comments/create" method="post">
+
+                <input type="hidden" id="board-page-num" name="page_num">
+
+                <input type="hidden" id="board-comment-board-code" name="board_code">
+
+                <!-- 일반 댓글은 빈 값, 답글은 부모 댓글 번호 -->
+                <input type="hidden" id="board-comment-parent-code" name="parent_comment_code">
+
+                <div class="board-comment-reply-target" id="board-comment-reply-target" hidden>
+                    <span>
+                        <strong id="board-comment-reply-name"></strong>
+                        님에게 답글 작성 중
+                    </span>
+
+                    <button type="button" class="ui-table-link" id="board-comment-reply-cancel">
+                        취소
+                    </button>
+                </div>
+
+                <div class="ui-field">
+                    <label for="board-comment-content">댓글 작성</label>
+                    <textarea id="board-comment-content" name="comment_content" rows="3"
+                        placeholder="게시글에 대한 의견을 남겨주세요." required></textarea>
+                </div>
+
+                <p id="board-detail-error" role="alert" hidden></p>
+
+                <div class="ui-modal-actions">
+                    <button type="button" class="ui-button ui-button-ghost" data-board-detail-close>
+                        닫기
+                    </button>
+
+                    <button type="submit" class="ui-button ui-button-primary">
+                        댓글 등록
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+{# 기존
+<!-- 게시글 상세 · 추천 · 댓글 -->
+<div class="ui-modal"
+    id="board-detail"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="board-detail-title"
+    aria-hidden="true">
+    <div class="ui-modal-backdrop" data-board-detail-close></div>
+    <div class="ui-modal-box board-detail-box">
+        <div class="ui-modal-heading">
+            <h2 id="board-detail-title">게시글 상세</h2>
+
+            <button type="button"
+                class="ui-icon-button"
+                aria-label="게시글 상세 닫기"
+                data-board-detail-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <article>
+            <span class="board-detail-category"
+                id="board-detail-category">—</span>
+
+            <h3 class="board-detail-subject"
+                id="board-detail-subject"></h3>
+
+            <dl class="ui-detail-meta">
+                <div>
+                    <dt>작성자</dt>
+                    <dd id="board-detail-author"></dd>
+                </div>
+                <div>
+                    <dt>작성일</dt>
+                    <dd id="board-detail-created">—</dd>
+                </div>
+                <div>
+                    <dt>조회수</dt>
+                    <dd id="board-detail-views">0</dd>
+                </div>
+            </dl>
+
+            <div class="board-detail-content"
+                id="board-detail-content"></div>
+
+            <div class="board-detail-reactions"
+                role="group"
+                aria-label="게시글 추천 또는 비추천">
+
+                <button type="button"
+                    class="ui-button ui-button-ghost board-reaction-button"
+                    id="board-detail-up"
+                    data-reaction-type="추천"
+                    aria-pressed="false">
+                    추천
+                    <span id="board-detail-up-count">0</span>
+                </button>
+
+                <button type="button"
+                    class="ui-button ui-button-ghost board-reaction-button"
+                    id="board-detail-down"
+                    data-reaction-type="비추천"
+                    aria-pressed="false">
+                    비추천
+                    <span id="board-detail-down-count">0</span>
+                </button>
+            </div>
+        </article>
+
+        <section class="board-detail-comments"
+            aria-labelledby="board-comment-heading">
+
+            <div class="board-comment-heading">
+                <h3 id="board-comment-heading">
+                    댓글 <span id="board-detail-comment-count">0</span>
+                </h3>
+            </div>
+
+            <!-- 댓글을 불러온 후 이 목록에 추가 -->
+            <ul class="board-comment-list"
+                id="board-comment-list">
+                <template id="board-comment-template">
+                    <li class="board-comment-item">
+                        <div class="board-comment-meta">
+                            <strong class="board-comment-author"></strong>
+                            <time class="board-comment-created"></time>
+                        </div>
+
+                        <p class="board-comment-text"></p>
+
+                        <button type="button"
+                            class="ui-table-link"
+                            data-comment-reply
+                            data-comment-code=""
+                            data-comment-user-name="">
+                            답글
+                        </button>
+                    </li>
+                </template>
+            </ul>
+
+            <p class="board-comment-empty"
+                id="board-comment-empty">
+                아직 댓글이 없습니다. 첫 댓글을 남겨보세요.
+            </p>
+
+            <form id="board-comment-form"
+                action="/board/comments/create"
+                method="post">
+
+                <input type="hidden"
+                    id="board-comment-board-code"
+                    name="board_code">
+
+                <!-- 일반 댓글은 빈 값, 답글은 부모 댓글 번호 -->
+                <input type="hidden"
+                    id="board-comment-parent-code"
+                    name="parent_comment_code">
+
+                <div class="board-comment-reply-target"
+                    id="board-comment-reply-target"
+                    hidden>
+                    <span>
+                        <strong id="board-comment-reply-name"></strong>
+                        님에게 답글 작성 중
+                    </span>
+                    <button type="button"
+                        class="ui-table-link"
+                        id="board-comment-reply-cancel">
+                        취소
+                    </button>
+                </div>
+
+                <div class="ui-field">
+                    <label for="board-comment-content">댓글 작성</label>
+                    <textarea id="board-comment-content"
+                        name="comment_content"
+                        rows="3"
+                        placeholder="게시글에 대한 의견을 남겨주세요."
+                        required></textarea>
+                </div>
+
+                <p id="board-detail-error" role="alert" hidden></p>
+
+                <div class="ui-modal-actions">
+                    <button type="button"
+                        class="ui-button ui-button-ghost"
+                        data-board-detail-close>
+                        닫기
+                    </button>
+                    <button type="submit"
+                        class="ui-button ui-button-primary">
+                        댓글 등록
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+#}

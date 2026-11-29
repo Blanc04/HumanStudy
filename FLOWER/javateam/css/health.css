@@ -1,0 +1,175 @@
+/* Health visuals are in common.css because Version 2.1 supplied their shared shell. */
+.health-tabs a:focus-visible,.snapshot-tile:focus-visible,.mosaic-card:focus-visible{outline:3px solid #357e67;outline-offset:3px}
+
+
+.snapshot-tile { border-radius: 17px; border-color: #dce6d5; box-shadow: none; }
+.snapshot-body { background: #edf4e6; }
+.snapshot-move { background: #eff5ee; }
+.snapshot-eat { background: #fcf2e7; }
+.mosaic-card { border-radius: 22px; border-color: #dce6d5; }
+.mosaic-copy strong { color: #214632; }
+.mosaic-cta { background: #23563f; color: #fff; }
+.result-box, .recommendation { border-color: #dce6d5; background-color: #f7faf2; }
+.recommendation .media-placeholder { background-color: #eaf0df; background-size: cover; background-position: center; border-radius: 18px; min-height: 210px; }
+/* Real photos provided by the user, not placeholder content inserted via CSS. */
+.health-layout:has(#meal-details) .recommendation .media-placeholder { background-image: url('/assets/forest/meal-bowl.jpg'); }
+.health-layout:has(#exercise-details) .recommendation .media-placeholder { background-image: url('/assets/forest/forest-walk.jpg'); }
+#health-analysis .analysis-created,
+#health-analysis .analysis-help {
+    font-size: 13px;
+    line-height: 1.7;
+    opacity: 0.75;
+}
+
+#health-analysis .analysis-question {
+    margin: 16px 0;
+    padding: 16px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 12px;
+}
+
+#health-analysis .analysis-question p {
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#health-analysis .analysis-answer {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.9;
+}
+
+#health-analysis .analysis-basis {
+    margin-top: 18px;
+    padding: 14px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+#health-analysis .analysis-basis summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+
+#health-analysis .analysis-sources li {
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+#health-analysis .analysis-sources a {
+    display: inline-block;
+    margin-left: 10px;
+}
+
+#health-analysis .analysis-history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#health-analysis .analysis-history li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--f-line, #dce5d8);
+}
+
+#health-analysis .analysis-history a {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+#health-analysis .analysis-history small {
+    display: block;
+    margin-top: 5px;
+    opacity: 0.65;
+}
+
+#health-analysis #health-analysis-error {
+    color: #b44838;
+    white-space: pre-line;
+}
+
+#health-analysis button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.exercise-video {
+    display: block;
+    width: 100%;
+    max-height: 460px;
+    aspect-ratio: 16 / 9;
+    margin: 18px 0;
+    border-radius: 14px;
+    background: #101a14;
+    object-fit: contain;
+}
+
+.recommendation-content {
+    margin: 18px 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+}
+
+.recommendation-source-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recommendation-source-list li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--f-line, #dce5d8);
+}
+
+.recommendation-source-list a {
+    display: block;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.exercise-source-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.health-profile-details { margin: 20px 0 0; }
+.health-profile-details > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--f-line, #dce5d8); }
+.health-profile-details dt { color: var(--muted); }
+.health-profile-details dd { margin: 0; overflow-wrap: anywhere; }
+.health-choice-tag { display: inline-block; margin: 2px 5px 2px 0; padding: 4px 9px; border-radius: 999px; background: var(--f-soft, #edf4e9); }
+.health-profile-dialog { width: min(100%, 720px); }
+.health-profile-choices { margin: 18px 0 0; padding: 12px; border: 1px solid var(--f-line, #dce5d8); border-radius: 12px; }
+.health-profile-choices > div { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.health-profile-choices label { display: inline-flex; align-items: center; gap: 6px; }
+.health-profile-choices input { width: auto; }
+.health-plan-preview { padding: 12px 0; border-bottom: 1px solid var(--f-line, #dce5d8); }
+#health-profile-error { color: #b44838; white-space: pre-line; }
+@media (max-width: 480px) { .health-profile-details > div { grid-template-columns: 1fr; gap: 6px; } }
+
+
+.analysis-search-field { margin-bottom: 18px; }
+.analysis-search-field select { min-height: 44px; padding: 10px 12px; border: 1px solid var(--f-line, #dce5d8); border-radius: 12px; background: var(--f-paper, #fff); color: inherit; font: inherit; }
+.analysis-search-field small { color: var(--muted, #6e867a); line-height: 1.6; }
+.food-source-badge { display: inline-block; margin-bottom: 8px; padding: 5px 10px; border-radius: 999px; background: var(--f-soft, #edf4e9); font-size: 12px; font-weight: 700; }
+.food-nutrient-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 20px 0; }
+.food-nutrient-grid > div { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--f-line, #dce5d8); border-radius: 12px; background: var(--f-soft, #f3f7ef); }
+.food-nutrient-grid span { color: var(--muted, #6e867a); font-size: 12px; }
+.food-nutrient-grid strong { font-size: 17px; overflow-wrap: anywhere; }
+.food-nutrient-grid small { font-size: 12px; font-weight: 400; }
+.food-plan-summary { margin: 18px 0; padding: 18px; border: 1px solid var(--f-line, #dce5d8); border-radius: 14px; }
+.food-plan-summary > span { color: var(--muted, #6e867a); font-size: 12px; }
+.food-plan-summary h4 { margin: 10px 0; font-size: 17px; }
+.food-plan-summary p { line-height: 1.8; }
+.food-plan-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+#meal-plan-form .activity-plan-fields { align-items: start; }
+#meal-plan-form #meal-plan-kcal { background: var(--f-soft, #edf4e9); }
+#meal-plan-error { color: #b44838; white-space: pre-line; }
+@media (max-width: 480px) { .food-nutrient-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

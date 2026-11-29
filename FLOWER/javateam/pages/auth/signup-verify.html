@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>회원가입 1/4 · 실명인증 | JAVA</title>
+    <link rel="stylesheet" href="/css/auth.css">
+    <link rel="stylesheet" href="/css/theme-dark.css">
+    <script src="/assets/js/signup-verify.js"></script>
+</head>
+
+<body>
+    <main class="ui-auth-shell signup-shell">
+        <a class="ui-auth-brand" href="/auth/login"><span>JAVA</span><small>나에게 맞는 건강한 하루</small></a>
+        <section class="signup-card" aria-labelledby="signup-title" data-signup-stepper data-current-step="1"
+            style="--signup-progress:0.0000%">
+            <div class="signup-card-heading">
+                <div>
+                    <p class="ui-kicker">JAVA WELLNESS</p>
+                    <h1 id="signup-title">회원가입</h1>
+                </div>
+                <span class="signup-step-count" data-step-count>STEP 1 / 4</span>
+            </div>
+            <nav aria-label="회원가입 진행 단계" class="signup-stepper">
+                <ol class="signup-step-cards">
+                    <li data-step-indicator="1" class="is-current" aria-current="step">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="7" y="2.5" width="10" height="19" rx="2" />
+                                <path d="M10 5h4M11.5 18.5h1" />
+                            </svg>
+                        </span>
+                        <small>STEP 1</small>
+                        <strong>실명인증</strong>
+                    </li>
+                    <li data-step-indicator="2">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 3v17M4 7h16M7 7 4 15h6L7 7ZM17 7l-3 8h6l-3-8ZM8 20h8" />
+                            </svg>
+                        </span>
+                        <small>STEP 2</small>
+                        <strong>약관동의</strong>
+                    </li>
+                    <li data-step-indicator="3">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="m4 20 4.4-1 10.8-10.8a2.4 2.4 0 0 0-3.4-3.4L5 15.6 4 20ZM14.8 5.8l3.4 3.4" />
+                            </svg>
+                        </span>
+                        <small>STEP 3</small>
+                        <strong>회원정보 입력</strong>
+                    </li>
+                    <li data-step-indicator="4">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="9" cy="8" r="2.8" />
+                                <circle cx="17.4" cy="8.5" r="2.2" />
+                                <path
+                                    d="M2.5 20v-1.6A5.4 5.4 0 0 1 7.9 13h2.2a5.4 5.4 0 0 1 5.4 5.4V20H2.5ZM16 13.5h1.2a4.3 4.3 0 0 1 4.3 4.3V20H18" />
+                            </svg>
+                        </span>
+                        <small>STEP 4</small>
+                        <strong>가입완료</strong>
+                    </li>
+                </ol>
+                <div class="signup-progress" aria-hidden="true">
+                    <span class="signup-progress-fill" data-progress-fill></span>
+                    <span class="signup-progress-point is-current" data-progress-point="1"></span>
+                    <span class="signup-progress-point " data-progress-point="2"></span>
+                    <span class="signup-progress-point " data-progress-point="3"></span>
+                    <span class="signup-progress-point " data-progress-point="4"></span>
+                </div>
+            </nav>
+            <p class="signup-feedback" data-step-feedback role="status" aria-live="polite"></p>
+            <form class="signup-form" id="signup-main-form" data-signup-form novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token | default('', true) }}">
+                <section class="signup-panel is-current" data-step-panel="1" aria-labelledby="signup-step-1-title">
+                    <div class="signup-panel-heading">
+                        <span class="signup-panel-symbol" aria-hidden="true">01</span>
+                        <div>
+                            <h2 id="signup-step-1-title">실명인증</h2>
+                            <p>이름과 휴대전화 번호를 입력한 뒤 본인 인증을 진행해 주세요.</p>
+                        </div>
+                    </div>
+                    <div class="signup-field">
+                        <label for="signup-name">이름 <span>필수</span></label>
+                        <input id="signup-name" name="name" autocomplete="name" required minlength="2" maxlength="40"
+                            placeholder="이름을 입력해 주세요">
+                    </div>
+                    <div class="signup-field">
+                        <label for="signup-phone">휴대전화 <span>필수</span></label>
+                        <input id="signup-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required
+                            pattern="[0-9+() -]{10,20}" placeholder="휴대전화 번호를 입력해 주세요">
+                        <small>숫자와 +, 괄호, 공백, 하이픈을 입력할 수 있습니다.</small>
+                    </div>
+                    <input type="hidden" name="phone_verification_token" data-phone-token>
+                    <button type="button" class="signup-verify-button" data-phone-open>휴대폰 본인 인증</button>
+                    <p class="signup-verified" data-phone-status role="status">아직 휴대폰 인증 전입니다.</p>
+                </section>
+                <div class="signup-modal" data-phone-modal role="dialog" aria-modal="true"
+                    aria-labelledby="signup-phone-modal-title" aria-hidden="true">
+                    <div class="signup-modal-backdrop" data-signup-modal-close></div>
+                    <div class="signup-modal-box">
+                        <div class="signup-modal-heading">
+                            <h2 id="signup-phone-modal-title">휴대폰 본인 인증</h2>
+                            <button type="button" aria-label="닫기" data-signup-modal-close>×</button>
+                        </div>
+                        <p>통신사와 인증 방법을 선택하고 인증번호를 확인해 주세요.</p>
+                        <div class="signup-field">
+                            <label for="signup-carrier">통신사</label>
+                            <select id="signup-carrier" data-phone-carrier>
+                                <option value="">통신사 선택</option>
+                                <option>SKT</option>
+                                <option>KT</option>
+                                <option>LG U+</option>
+                                <option>SKT 알뜰폰</option>
+                                <option>KT 알뜰폰</option>
+                                <option>LG U+ 알뜰폰</option>
+                            </select>
+                        </div>
+                        <fieldset class="signup-method">
+                            <legend>인증 방법</legend>
+                            <label>
+                                <input type="radio" name="phone-method" value="sms" checked>
+                                문자(SMS) 인증
+                            </label>
+                            <label>
+                                <input type="radio" name="phone-method" value="qr" disabled>
+                                QR 인증(서비스 준비중)
+                            </label>
+                        </fieldset>
+                        <button type="button" class="signup-verify-button" data-phone-send>인증번호 받기</button>
+                        <!-- <img src="{{qrCode}}"> -->
+                        <div id="phone-sms-guide" hidden>
+                            <p>휴대폰 문자 앱에서 아래 내용으로 문자를 보내주세요.</p>
+                            <p>받는 번호: <strong>1666-3538</strong></p>
+                            <p>보낼 내용: <strong id="phone-sms-code"></strong></p>
+                            <p>문자를 보낸 뒤 ‘인증 확인’을 눌러주세요.</p>
+                        </div>
+                        <p class="signup-verified" data-phone-timer aria-live="polite"></p>
+                        <p class="signup-feedback" data-phone-feedback role="status"></p>
+                        <button type="button" class="signup-next" data-phone-confirm>인증 확인</button>
+                    </div>
+                </div>
+                <div class="signup-controls" data-step-controls>
+                    <button type="button" class="signup-prev" disabled>이전 단계</button>
+                    <button type="button" class="signup-next" data-next-step="2" disabled onclick='location.href="/auth/signup/terms"'>다음 단계</button>
+                </div>
+            </form>
+        </section>
+        <p class="ui-auth-back"><a href="/auth/login">로그인으로 돌아가기</a></p>
+    </main>
+</body>
+
+</html>

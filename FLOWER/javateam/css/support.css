@@ -1,0 +1,135 @@
+.ui-main .ui-caption{padding:12px 14px;border-radius:13px;background:#f4faf6;color:#668276}
+.ui-main .ui-accordion details[open]{background:#fbfdfb}
+.ui-main .ui-accordion details[open] summary{color:#2b785d}
+.ui-main .ui-accordion details[open]{background:#fbfdfb}
+.ui-main .ui-accordion details[open] summary{color:#2b785d}
+
+.ui-main .ui-caption { background: #edf4e8; color: #526b49; }
+.ui-main .ui-accordion details[open] { background: var(--detail-bg,#f6f9f1); }
+.ui-main .ui-accordion details[open] summary { color: var(--detail-title,#2a5038); }
+.support-detail-trigger { text-underline-offset: 3px; }
+
+.faq-question-heading {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.faq-category-badge {
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 4px 9px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 999px;
+    background: var(--f-soft, #edf4e9);
+    color: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.faq-answer-text {
+    padding: 18px;
+    color: inherit;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.support-list-toolbar {
+    margin: 24px 0 18px;
+}
+
+.support-list-search {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.support-status-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.support-status-field > label {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.support-status-field select,
+.support-list-search .support-search-input {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 12px;
+    background: var(--f-paper, #fff);
+    color: inherit;
+    font: inherit;
+}
+
+.support-status-field select {
+    min-width: 118px;
+}
+
+.support-list-search .support-search-input {
+    flex: 0 1 380px;
+    min-width: 180px;
+}
+
+.support-list-search > button {
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+.support-list-actions {
+    flex-basis: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.support-mine-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.support-mine-choice input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--f-green, #24543e);
+}
+
+.support-status-field select:focus-visible,
+.support-list-search .support-search-input:focus-visible {
+    outline: 2px solid var(--f-green, #648b60);
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .support-status-field {
+        flex-basis: 100%;
+    }
+
+    .support-status-field select {
+        flex: 1;
+    }
+
+    .support-list-search .support-search-input {
+        flex: 1;
+        min-width: 0;
+    }
+}

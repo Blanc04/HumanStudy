@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>회원가입 2/4 · 약관동의 | JAVA</title>
+    <link rel="stylesheet" href="/css/auth.css">
+    <link rel="stylesheet" href="/css/theme-dark.css">
+    <script src="/assets/js/signup-terms.js"></script>
+</head>
+
+<body>
+    <main class="ui-auth-shell signup-shell">
+        <a class="ui-auth-brand" href="/auth/login"><span>JAVA</span><small>나에게 맞는 건강한 하루</small></a>
+        <section class="signup-card" aria-labelledby="signup-title" data-signup-stepper data-current-step="2" style="--signup-progress:33.3333%">
+            <div class="signup-card-heading">
+                <div>
+                    <p class="ui-kicker">JAVA WELLNESS</p>
+                    <h1 id="signup-title">회원가입</h1>
+                </div>
+                <span class="signup-step-count" data-step-count>STEP 2 / 4</span>
+            </div>
+            <nav aria-label="회원가입 진행 단계" class="signup-stepper">
+                <ol class="signup-step-cards">
+                    <li data-step-indicator="1" class="is-complete">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="7" y="2.5" width="10" height="19" rx="2"/>
+                                <path d="M10 5h4M11.5 18.5h1"/>
+                            </svg>
+                        </span>
+                        <small>STEP 1</small>
+                        <strong>실명인증</strong>
+                    </li>
+                    <li data-step-indicator="2" class="is-current" aria-current="step">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 3v17M4 7h16M7 7 4 15h6L7 7ZM17 7l-3 8h6l-3-8ZM8 20h8"/>
+                            </svg>
+                        </span>
+                        <small>STEP 2</small>
+                        <strong>약관동의</strong>
+                    </li>
+                    <li data-step-indicator="3">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="m4 20 4.4-1 10.8-10.8a2.4 2.4 0 0 0-3.4-3.4L5 15.6 4 20ZM14.8 5.8l3.4 3.4"/>
+                            </svg>
+                        </span>
+                        <small>STEP 3</small>
+                        <strong>회원정보 입력</strong>
+                    </li>
+                    <li data-step-indicator="4">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="9" cy="8" r="2.8"/>
+                                <circle cx="17.4" cy="8.5" r="2.2"/>
+                                <path d="M2.5 20v-1.6A5.4 5.4 0 0 1 7.9 13h2.2a5.4 5.4 0 0 1 5.4 5.4V20H2.5ZM16 13.5h1.2a4.3 4.3 0 0 1 4.3 4.3V20H18"/>
+                            </svg>
+                        </span>
+                        <small>STEP 4</small>
+                        <strong>가입완료</strong>
+                    </li>
+                </ol>
+                <div class="signup-progress" aria-hidden="true">
+                    <span class="signup-progress-fill" data-progress-fill></span>
+                    <span class="signup-progress-point is-complete" data-progress-point="1"></span>
+                    <span class="signup-progress-point is-current" data-progress-point="2"></span>
+                    <span class="signup-progress-point " data-progress-point="3"></span>
+                    <span class="signup-progress-point " data-progress-point="4"></span>
+                </div>
+            </nav>
+            <p class="signup-feedback" data-step-feedback role="status" aria-live="polite"></p>
+            <form class="signup-form" id="signup-main-form" data-signup-form novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token | default('', true) }}">
+                <section class="signup-panel is-current" data-step-panel="2" aria-labelledby="signup-step-2-title">
+                    <div class="signup-panel-heading">
+                        <span class="signup-panel-symbol" aria-hidden="true">02</span>
+                        <div>
+                            <h2 id="signup-step-2-title">약관동의</h2>
+                            <p>서비스 이용에 필요한 필수 약관을 확인해 주세요.</p>
+                        </div>
+                    </div>
+                    <label class="signup-agreement">
+                        <input type="checkbox" name="terms_agreed" required>
+                        <span>서비스 이용약관 동의 <b>필수</b></span>
+                    </label>
+                    <details class="signup-policy">
+                        <summary>서비스 이용약관 보기</summary>
+                        <p>확정된 서비스 이용약관 전문을 여기에 연결해 주세요.</p>
+                    </details>
+                    <label class="signup-agreement">
+                        <input type="checkbox" name="privacy_agreed" required>
+                        <span>개인정보 처리 동의 <b>필수</b></span>
+                    </label>
+                    <details class="signup-policy">
+                        <summary>개인정보 처리 내용 보기</summary>
+                        <p>확정된 개인정보 처리 내용을 여기에 연결해 주세요.</p>
+                    </details>
+                    <label class="signup-agreement signup-agreement-all">
+                        <input type="checkbox" data-agree-all>
+                        <span>전체 동의</span>
+                    </label>
+                </section>
+            </form>
+            <div class="signup-controls" data-step-controls>
+                <button type="button" class="signup-prev" data-prev-step="1" onclick='location.href="/auth/signup/verify"'>이전 단계</button>
+                <button type="button" class="signup-next" data-next-step="3" disabled>다음 단계</button>
+            </div>
+        </section>
+        <p class="ui-auth-back"><a href="/auth/login">로그인으로 돌아가기</a></p>
+    </main>
+</body>
+</html>
+

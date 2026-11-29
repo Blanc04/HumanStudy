@@ -1,0 +1,649 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>마이페이지 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/mypage.css?v=20261018-2">
+<script src="/assets/js/mypage_account.js" defer></script>
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+{% endblock %}
+
+{% block content %}
+{% if account_error %}<p class="ui-caption" role="alert">{{account_error}}</p>{% endif %}
+{% if account_message %}<p class="ui-caption" role="status">{{account_message}}</p>{% endif %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <p class="eyebrow">MYPAGE</p>
+    <h1>마이페이지</h1>
+    <p>회원정보와 나만의 목표를 관리하세요.</p>
+</div>
+<nav class="ui-tabs" aria-label="페이지 메뉴">
+    <a href="/mypage/account" class="is-active" aria-current=page>회원정보·목표</a>
+    <a href="/mypage/health/records" class="" >건강 기록</a>
+    <a href="/mypage/exercise/records" class="" >운동 기록</a>
+    <a href="/mypage/meal/records" class="" >식단 기록</a>
+</nav>
+<div class="ui-grid ui-grid-two">
+    <section class="ui-panel ">
+        <div class="ui-panel-title">
+            <h2>회원정보</h2>
+            <!-- <p>예시 회원정보입니다. 실제 정보는 로그인 계정에서 가져옵니다.</p> -->
+        </div>
+        <div class="ui-profile">
+            <span class="ui-profile-avatar">하</span>
+            <div>
+                <strong data-field="account-name">
+                    {{result_account['user_name']}}
+                </strong>
+            </div>
+        </div>
+        <dl class="ui-account-details">
+            <div>
+                <dt>아이디</dt>
+                <dd data-field="account-username">{{ result_account['user_id'] }}</dd>
+            </div>
+            <div>
+                <dt>휴대전화</dt>
+                <dd data-field="account-phone">{{ masked_phone }}</dd>
+            </div>
+            <div>
+                <dt>이메일</dt>
+                <dd data-field="account-email">{{ masked_email }}</dd>
+            </div>
+            <div>
+                <dt>비밀번호</dt>
+                <dd>{{ masked_pw }}</dd>
+            </div>
+        </dl>
+        <div class="ui-account-actions">
+            <button type="button" class="ui-button ui-button-ghost" data-modal-open="account-edit">회원정보 수정</button>
+            <button type="button" class="ui-button ui-button-ghost" data-modal-open="email-change">이메일 변경</button>
+            <button type="button" class="ui-button ui-button-ghost" data-modal-open="password-change">비밀번호 변경</button>
+        </div>
+    </section>
+    <section class="ui-panel ">
+        <div class="ui-panel-title">
+            <h2>나의 목표</h2>
+            <p>목표별 설정은 각 기록 화면에서 수정합니다.</p>
+        </div>
+        <div class="ui-sample-list">
+            <div class="ui-sample-row">
+                <div>
+                    <strong>운동 목표</strong>
+                    {% if result_account['exercise_goal_weekly_count'] == None %}
+                    <small>목표 운동 횟수가 없습니다 · 목표 운동 시간이 없습니다</small>
+                    {% else %}
+                    <small>주 {{ result_account['exercise_goal_weekly_count'] }}회 · 회당 {{ result_account['exercise_goal_minutes'] }}분</small>
+                    {% endif %}
+                </div>
+                <b>진행 중</b>
+            </div>
+            <div class="ui-sample-row">
+                <div>
+                    <strong>식단 목표</strong>
+                    {% if result_account['meal_goal_kcal'] == None %}
+                    <small>목표 섭취량이 없습니다 · 목표 설명이 없습니다</small>
+                    {% else %}
+                    <small>하루 {{ "{:,}".format(result_account['meal_goal_kcal'] | int) }} kcal · {{ result_account['meal_goal_description'] }}</small>
+                    {% endif %}
+                </div>
+                <b>진행 중</b>
+            </div>
+            <div class="ui-sample-row">
+                <div>
+                    <strong>최근 목표 저장 일시</strong>
+                    {% if result_account['goal_updated_at'] == None %}
+                    <small>저장한 목표가 없습니다</small>
+                    {% else %}
+                    <small>{{ result_account['goal_updated_at'] }}</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="ui-account-actions">
+            <button type="button"
+                class="ui-button ui-button-primary"
+                data-modal-open="exercise-goal">
+                운동목표 설정
+            </button>
+            <button type="button"
+                class="ui-button ui-button-primary"
+                data-modal-open="meal-goal">
+                식단목표 설정
+            </button>
+        </div>
+    </section>
+</div>
+<section class="ui-panel account-activity-panel">
+    <div class="ui-panel-title">
+        <div>
+            <h2>내 활동</h2>
+            <p>내가 남긴 글과 문의를 확인하세요.</p>
+        </div>
+    </div>
+
+    <div class="account-activity-grid">
+        {# 기존
+        <!-- 게시판 담당자 구현 후 링크로 변경 -->
+        <div class="account-activity-card is-pending">
+            <span class="account-activity-tag">게시판</span>
+            <h3>내가 쓴 게시글</h3>
+            <p>작성한 게시글을 모아볼 수 있어요.</p>
+            <span class="account-activity-link">준비 중</span>
+        </div>
+        #}
+        <!-- 추가: 내 활동 실제 목록 연결 -->
+        <a class="account-activity-card" href="/mypage/posts">
+            <span class="account-activity-tag">게시판</span>
+            <h3>내가 쓴 게시글</h3>
+            <p>작성한 게시글을 모아볼 수 있어요.</p>
+            <span class="account-activity-link">게시글 확인 →</span>
+        </a>
+
+        {# 기존
+        <!-- 게시판 담당자 구현 후 링크로 변경 -->
+        <div class="account-activity-card is-pending">
+            <span class="account-activity-tag">댓글</span>
+            <h3>내가 쓴 댓글</h3>
+            <p>남긴 댓글과 원문을 확인할 수 있어요.</p>
+            <span class="account-activity-link">준비 중</span>
+        </div>
+        #}
+        <!-- 추가: 내 활동 실제 목록 연결 -->
+        <a class="account-activity-card" href="/mypage/comments">
+            <span class="account-activity-tag">댓글</span>
+            <h3>내가 쓴 댓글</h3>
+            <p>남긴 댓글과 원문을 확인할 수 있어요.</p>
+            <span class="account-activity-link">댓글 확인 →</span>
+        </a>
+
+        <a class="account-activity-card"
+            href="/support/inquiries?page=1&amp;mine=1">
+            <span class="account-activity-tag">고객센터</span>
+            <h3>내 문의</h3>
+            <p>문의 내용과 관리자 답변을 확인하세요.</p>
+            <span class="account-activity-link">
+                문의 확인 <span aria-hidden="true">→</span>
+            </span>
+        </a>
+
+        <a class="account-activity-card"
+            href="/support/suggestions?page=1&amp;mine=1">
+            <span class="account-activity-tag">고객센터</span>
+            <h3>내 건의</h3>
+            <p>서비스에 남긴 의견과 답변을 확인하세요.</p>
+            <span class="account-activity-link">
+                건의 확인 <span aria-hidden="true">→</span>
+            </span>
+        </a>
+    </div>
+</section>
+<!-- 회원정보 수정 -->
+<div class="ui-modal"
+    id="account-edit"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="account-edit-title"
+    aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-account-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="account-edit-title">회원정보 수정</h2>
+
+            <button type="button"
+                class="ui-icon-button"
+                aria-label="회원정보 수정 닫기"
+                data-account-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>회원정보를 확인하고 변경해 주세요.</p>
+
+        <dl class="ui-detail-meta">
+            <div>
+                <dt>아이디</dt>
+                <dd id="account-edit-user-id">
+                    {{ result_account['user_id'] or '—'}}   
+                </dd>
+            </div>
+        </dl>
+
+        <form id="account-edit-form"
+            action="/mypage/account/update"
+            method="post">
+
+            <div class="ui-field">
+                <label for="account-edit-name">이름</label>
+                <input type="text"
+                    id="account-edit-name"
+                    name="user_name"
+                    autocomplete="name"
+                    maxlength="100"
+                    value="{{ result_account['user_name'] }}"
+                    required>
+            </div>
+
+            <div class="ui-field">
+                <label for="account-edit-phone">휴대전화</label>
+
+                <div class="account-phone-row">
+                    <input type="tel"
+                        id="account-edit-phone"
+                        name="user_phone"
+                        value="{{ result_account['user_phone'] }}"
+                        autocomplete="tel"
+                        maxlength="20"
+                        placeholder="010-1234-5678"
+                        required>
+
+                    <button type="button"
+                        class="ui-button ui-button-ghost"
+                        id="account-phone-send-code">
+                        인증번호 받기
+                    </button>
+                </div>
+
+                <p id="account-phone-send-status" role="status" hidden></p>
+            </div>
+
+            <!-- Python에서 인증번호를 받은 뒤 표시 -->
+            <div class="ui-field"
+                id="account-phone-verification"
+                hidden>
+
+                <p>
+                    변경할 휴대전화에서 아래 번호로
+                    인증번호를 문자로 보내주세요.
+                </p>
+
+                <dl class="ui-detail-meta">
+                    <div>
+                        <dt>문자 보낼 번호</dt>
+                        <dd>1666-3538</dd>
+                    </div>
+                    <div>
+                        <dt>보낼 인증번호</dt>
+                        <dd id="account-phone-code">—</dd>
+                    </div>
+                </dl>
+
+                <button type="button"
+                    class="ui-button ui-button-ghost"
+                    id="account-phone-verify-code">
+                    문자 전송 후 인증 확인
+                </button>
+
+                <p id="account-phone-verify-status" role="status" hidden></p>
+            </div>
+
+            <div class="ui-field">
+                <label for="account-edit-birth-date">생년월일</label>
+                <input type="date"
+                    id="account-edit-birth-date"
+                    name="user_birth_date"
+                    value="{{ result_account['user_birth_date'] }}"
+                    min="1900-01-01"
+                    max="{{ today }}"
+                    required>
+            </div>
+
+            <div class="ui-field">
+                <label for="account-edit-gender">성별</label>
+                <select name="user_gender" required>
+                    <option value="남"
+                        {% if result_account['user_gender'] == '남' %}selected{% endif %}>
+                        남성
+                    </option>
+                    <option value="여"
+                        {% if result_account['user_gender'] == '여' %}selected{% endif %}>
+                        여성
+                    </option>
+                </select>
+            </div>
+
+            <div class="ui-field">
+                <label for="account-edit-region">거주 지역</label>
+
+                <div class="account-address-row">
+                    <input type="text"
+                        id="account-edit-region"
+                        name="user_residential_region"
+                        value="{{ result_account['user_residential_region'] }}"
+                        maxlength="100"
+                        placeholder="예: 서울특별시"
+                        required>
+
+                    <button type="button"
+                        class="ui-button ui-button-ghost"
+                        id="account-edit-address-search">
+                        주소 변경하기
+                    </button>
+                </div>
+            </div>
+
+            <div class="ui-field">
+                <label for="account-edit-address">주소</label>
+                <input type="text"
+                    id="account-edit-address"
+                    name="user_addr"
+                    autocomplete="street-address"
+                    maxlength="255"
+                    value="{{ result_account['user_addr'] or '' }}"
+                    placeholder="주소 검색 후 상세주소를 입력해 주세요.">
+            </div>
+
+            <p id="account-edit-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button"
+                    class="ui-button ui-button-ghost"
+                    data-account-modal-close>
+                    취소
+                </button>
+
+                <button type="submit"
+                    class="ui-button ui-button-primary">
+                    변경 저장
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 이메일 변경 -->
+<div class="ui-modal"
+    id="email-change"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="email-change-title"
+    aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-account-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="email-change-title">이메일 변경</h2>
+            <button type="button"
+                class="ui-icon-button"
+                aria-label="이메일 변경 닫기"
+                data-account-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>새 이메일로 받은 인증번호를 입력해 변경하세요.</p>
+
+        <dl class="ui-detail-meta">
+            <div>
+                <dt>현재 이메일</dt>
+                <dd id="email-change-current">
+                    {{ result_account['user_email'] or '—'}}
+                    
+                </dd>
+            </div>
+        </dl>
+
+        <form id="email-change-form"
+            action="/mypage/account/email/update"
+            method="post">
+
+            <div class="ui-field">
+                <label for="email-change-password">현재 비밀번호</label>
+                <input type="password"
+                    id="email-change-password"
+                    name="current_password"
+                    autocomplete="current-password"
+                    required>
+            </div>
+
+            <div class="ui-field">
+                <label for="email-change-new">새 이메일</label>
+                <input type="email"
+                    id="email-change-new"
+                    name="new_email"
+                    autocomplete="email"
+                    maxlength="254"
+                    placeholder="새 이메일 주소를 입력해 주세요."
+                    required>
+            </div>
+
+            <div class="email-send-row">
+                <p id="email-change-send-status"
+                    role="status"
+                    hidden></p>
+
+                <button type="button"
+                    class="ui-button ui-button-ghost"
+                    id="email-change-send-code">
+                    인증번호 발송
+                </button>
+            </div>
+
+            <div class="ui-field">
+                <label for="email-change-code">이메일 인증번호</label>
+                <input type="text"
+                    id="email-change-code"
+                    name="verification_code"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    minlength="6"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    placeholder="인증번호 6자리"
+                    required>
+            </div>
+
+            <p id="email-change-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button"
+                    class="ui-button ui-button-ghost"
+                    data-account-modal-close>
+                    취소
+                </button>
+                <button type="submit"
+                    class="ui-button ui-button-primary">
+                    인증 및 이메일 변경
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 비밀번호 변경 -->
+<div class="ui-modal"
+    id="password-change"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="password-change-title"
+    aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-account-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="password-change-title">비밀번호 변경</h2>
+            <button type="button"
+                class="ui-icon-button"
+                aria-label="비밀번호 변경 닫기"
+                data-account-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>현재 비밀번호를 확인한 뒤 새 비밀번호로 변경하세요.</p>
+
+        <form id="password-change-form"
+            action="/mypage/account/password/update"
+            method="post">
+
+            <div class="ui-field">
+                <label for="password-change-current">현재 비밀번호</label>
+                <div class="account-password-row">
+                    <input type="password"
+                        id="password-change-current"
+                        name="current_password"
+                        autocomplete="current-password"
+                        required>
+
+                    <button type="button"
+                        class="ui-button ui-button-ghost"
+                        id="password-change-check">
+                        비밀번호 확인
+                    </button>
+                </div>
+
+                <p id="password-change-check-status"
+                    role="status"
+                    hidden></p>
+            </div>
+
+            <div class="ui-field">
+                <label for="password-change-new">새 비밀번호</label>
+                <input type="password"
+                    id="password-change-new"
+                    name="new_password"
+                    autocomplete="new-password" minlength="8" maxlength="16"
+                    required>
+            </div>
+
+            <div class="ui-field">
+                <label for="password-change-confirm">새 비밀번호 확인</label>
+                <input type="password"
+                    id="password-change-confirm"
+                    name="new_password_confirm"
+                    autocomplete="new-password" minlength="8" maxlength="16"
+                    required>
+            </div>
+
+            <p id="password-change-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button"
+                    class="ui-button ui-button-ghost"
+                    data-account-modal-close>
+                    취소
+                </button>
+                <button type="submit"
+                    class="ui-button ui-button-primary">
+                    비밀번호 변경
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- 운동목표 설정 -->
+<div class="ui-modal" id="exercise-goal"
+    role="dialog" aria-modal="true"
+    aria-labelledby="exercise-goal-title" aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-record-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="exercise-goal-title">운동목표 설정</h2>
+            <button type="button" class="ui-icon-button"
+                aria-label="운동목표 설정 닫기" data-record-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>일주일 동안 실천할 운동 횟수와 회당 시간을 설정하세요.</p>
+
+        <form id="exercise-goal-form"
+            action="/mypage/goals/exercise" method="post">
+
+            <div class="ui-field">
+                <label for="exercise-goal-weekly-count">
+                    주간 목표 운동 횟수
+                </label>
+                <input type="number" id="exercise-goal-weekly-count"
+                    name="exercise_goal_weekly_count"
+                    min="1" step="1" placeholder="예: 3" required>
+            </div>
+
+            <div class="ui-field">
+                <label for="exercise-goal-minutes">
+                    회당 목표 운동 시간 (분)
+                </label>
+                <input type="number" id="exercise-goal-minutes"
+                    name="exercise_goal_minutes"
+                    min="1" step="1" placeholder="예: 40" required>
+            </div>
+
+            <p class="support-modal-help">
+                운동 완료 횟수를 기준으로 주간 달성률을 표시합니다.
+            </p>
+
+            <p id="exercise-goal-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button" class="ui-button ui-button-ghost"
+                    data-record-modal-close>취소</button>
+                <button type="submit" class="ui-button ui-button-primary">
+                    목표 저장
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- 식단목표 설정 -->
+<div class="ui-modal" id="meal-goal"
+    role="dialog" aria-modal="true"
+    aria-labelledby="meal-goal-title" aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-record-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="meal-goal-title">식단목표 설정</h2>
+            <button type="button" class="ui-icon-button"
+                aria-label="식단목표 설정 닫기" data-record-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>하루 목표 섭취 열량과 실천할 식사 방향을 설정하세요.</p>
+
+        <form id="meal-goal-form"
+            action="/mypage/goals/meal" method="post">
+
+            <div class="ui-field">
+                <label for="meal-goal-kcal">
+                    하루 목표 섭취 열량 (kcal)
+                </label>
+                <input type="number" id="meal-goal-kcal"
+                    name="meal_goal_kcal"
+                    min="1" step="0.01" placeholder="예: 1800" required>
+            </div>
+
+            <div class="ui-field">
+                <label for="meal-goal-description">식단 목표 설명</label>
+                <input type="text" id="meal-goal-description"
+                    name="meal_goal_description" maxlength="255"
+                    placeholder="예: 균형 식사, 규칙적인 식사">
+            </div>
+
+            <p class="support-modal-help">
+                오늘 기록한 식사의 열량을 합산하여
+                목표 대비 섭취량을 표시합니다.
+            </p>
+
+            <p id="meal-goal-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button" class="ui-button ui-button-ghost"
+                    data-record-modal-close>취소</button>
+                <button type="submit" class="ui-button ui-button-primary">
+                    목표 저장
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

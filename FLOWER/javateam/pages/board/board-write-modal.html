@@ -1,0 +1,75 @@
+<!-- 게시글 작성 모달 -->
+<div class="ui-modal"
+    id="board-write"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="board-write-title"
+    aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-board-write-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="board-write-title">게시글 작성</h2>
+
+            <button type="button"
+                class="ui-icon-button"
+                aria-label="게시글 작성 닫기"
+                data-board-write-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>건강한 일상을 위한 정보와 경험을 나눠주세요.</p>
+
+        <form id="board-write-form"
+            action="/board/posts/create"
+            method="post">
+
+            <div class="ui-field">
+                <label for="board-write-category">게시판</label>
+                <select id="board-write-category"
+                    name="category_code"
+                    required>
+                    <option value="903">건강정보</option>
+                    <option value="904" selected>운동정보</option>
+                    <option value="905">식단정보</option>
+                </select>
+            </div>
+
+            <div class="ui-field">
+                <label for="board-write-subject">제목</label>
+                <input type="text"
+                    id="board-write-subject"
+                    name="board_title"
+                    maxlength="255"
+                    placeholder="게시글 제목을 입력해 주세요."
+                    required>
+            </div>
+
+            <div class="ui-field">
+                <label for="board-write-content">내용</label>
+                <textarea id="board-write-content"
+                    name="board_content"
+                    rows="8"
+                    placeholder="공유하고 싶은 내용을 작성해 주세요."
+                    required></textarea>
+            </div>
+
+            <p id="board-write-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button"
+                    class="ui-button ui-button-ghost"
+                    data-board-write-close>
+                    취소
+                </button>
+
+                <button type="submit"
+                    class="ui-button ui-button-primary">
+                    게시글 등록
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

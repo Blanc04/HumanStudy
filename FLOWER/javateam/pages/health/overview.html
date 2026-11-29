@@ -1,0 +1,181 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>전체보기 | JAVA 건강관리</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/health.css">
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">건강관리</p>
+        <h1>전체보기</h1>
+        <p class="muted">내 건강정보와 운동·식단 계획을 확인하세요.</p>
+    </div>
+</div>
+<div class="health-layout overview-layout">
+    <div class="health-primary">
+        <nav class="health-tabs" aria-label="건강관리 메뉴">
+            <a href="/health/overview" class="is-active" aria-current=page>전체보기</a>
+            <a href="/health/body" class="" >신체정보</a>
+            <a href="/health/exercise" class="" >운동 추천</a>
+            <a href="/health/meal" class="" >식단 추천</a>
+            <a href="/health/analysis" class="" >건강 분석(RAG)</a>
+        </nav>
+        <section class="welcome-board" aria-labelledby="welcome-title">
+            <div class="welcome-copy">
+                <span class="welcome-eyebrow">나의 건강 공간</span>
+                <h2 id="welcome-title">
+                    오늘의 작은 선택이
+                    <br>
+                    <em>건강한 하루</em>
+                    를 만들어요.
+                </h2>
+                <p>내 기록을 살펴보고 운동과 식단을 내게 맞게 계획해 보세요.</p>
+                <a class="welcome-link" href="/health/body">
+                    내 건강정보 보기
+                    <img class="cta-icon" src="/assets/icons/direction.svg" alt="">
+                </a>
+            </div>
+            <div class="welcome-art" aria-hidden="true">
+                <span class="art-orbit"></span>
+                <span class="art-heart">
+                    <img src="/assets/icons/wellness.svg" alt="">
+                </span>
+                <span class="art-caption">오늘도 한 걸음!</span>
+            </div>
+        </section>
+        <section class="snapshot-section" aria-labelledby="snapshot-title">
+            <div class="dashboard-heading">
+                <div>
+                    <span class="dash-kicker">나의 기록</span>
+                    <h2 id="snapshot-title">지금의 건강 한눈에</h2>
+                </div>
+                <p>현재 회원의 실제 기록입니다.</p>
+            </div>
+            <div class="snapshot-row">
+                <a class="snapshot-tile snapshot-body" href="/health/body">
+                    <span class="tile-icon">
+                        <img src="/assets/icons/body.svg" alt="">
+                    </span>
+                    <span class="tile-label">신체정보</span>
+                    <strong>{% if result_health %}{{result_health['health_record_height'] if result_health['health_record_height'] != none else '-'}} cm · {{result_health['health_record_weight'] if result_health['health_record_weight'] != none else '-'}} kg{% else %}측정 기록 없음{% endif %}</strong>
+                    <small>{% if result_health %}최근 측정 · BMI {{result_health['health_record_bmi'] if result_health['health_record_bmi'] != none else '-'}}{% else %}건강 기록을 추가해주세요.{% endif %}</small>
+                    <img class="tile-arrow" src="/assets/icons/direction.svg" alt="">
+                </a>
+                <a class="snapshot-tile snapshot-move" href="/health/exercise">
+                    <span class="tile-icon">
+                        <img src="/assets/icons/move.svg" alt="">
+                    </span>
+                    <span class="tile-label">이번 주 운동</span>
+                    <strong>완료 운동 {{week['done_count']}}회</strong>
+                    <small>월요일부터 현재까지 {{week['total_minutes']}}분</small>
+                    <img class="tile-arrow" src="/assets/icons/direction.svg" alt="">
+                </a>
+                <a class="snapshot-tile snapshot-eat" href="/health/meal">
+                    <span class="tile-icon">
+                        <img src="/assets/icons/meal.svg" alt="">
+                    </span>
+                    <span class="tile-label">오늘의 식사</span>
+                    <strong>오늘 식사 {{food['meal_count']}}건</strong>
+                    <small>확인된 열량 {{'{:,.0f}'.format(food['known_kcal'])}} kcal · 미확인 {{food['unknown_count']}}개</small>
+                    <img class="tile-arrow" src="/assets/icons/direction.svg" alt="">
+                </a>
+            </div>
+        </section>
+        <section class="card panel">
+            <div class="panel-header"><h2>기초정보와 최근 분석</h2></div>
+            <p>{% if result_basic %}등록된 기초정보: 신장 {{result_basic['info_height'] if result_basic['info_height'] != none else '-'}} cm · 체중 {{result_basic['info_weight'] if result_basic['info_weight'] != none else '-'}} kg{% else %}아직 기초 건강정보가 없습니다.{% endif %}</p>
+            <a class="ui-button ui-button-ghost" href="/health/body">기초정보 입력·수정</a>
+            {% if latest_analysis %}<p>최근 질문: {{latest_analysis['rag_question']}}</p><a href="/health/analysis?rag_code={{latest_analysis['rag_code']}}">저장된 분석 보기 →</a>{% else %}<p>아직 저장된 건강 분석이 없습니다.</p>{% endif %}
+        </section>
+        <section class="card panel">
+            <div class="panel-header"><h2>수행할 운동계획</h2><a href="/mypage/exercise/records">전체 계획 보기 →</a></div>
+            {% for plan in exercise_plans %}
+            <article class="health-plan-preview"><strong>{{plan['plan_title']}}</strong><p>{{plan['planned_date'].strftime('%Y.%m.%d')}} · {{plan['planned_minutes']}}분</p></article>
+            {% else %}<p class="muted">아직 수행 기록이 없는 운동계획이 없습니다.</p>{% endfor %}
+        </section>
+        <section class="discover-section" aria-labelledby="discover-title">
+            <div class="dashboard-heading">
+                <div>
+                    <span class="dash-kicker">나를 위한 발견</span>
+                    <h2 id="discover-title">계획을 시작해 볼까요?</h2>
+                </div>
+                <p>추천을 확인하고 내 목표에 담아보세요.</p>
+            </div>
+            <div class="dashboard-mosaic">
+                <a class="mosaic-card move-card" href="/health/exercise">
+                    <span class="mosaic-type">MOVE · 운동 추천</span>
+                    <span class="mosaic-deco">
+                        <img src="/assets/icons/move.svg" alt="">
+                    </span>
+                    <span class="mosaic-copy">
+                        <strong>
+                            몸을 움직이는
+                            <br>
+                            기분 좋은 방법.
+                        </strong>
+                        <small>현재 목표에 맞는 운동을 살펴보세요.</small>
+                        <span class="mosaic-cta">
+                            운동 추천 보기
+                            <img class="cta-icon" src="/assets/icons/direction.svg" alt="">
+                        </span>
+                    </span>
+                </a>
+                <a class="mosaic-card meal-card" href="/health/meal">
+                    <span class="mosaic-type">EAT · 식단 추천</span>
+                    <span class="meal-deco">
+                        <img src="/assets/icons/meal.svg" alt="">
+                    </span>
+                    <span class="mosaic-copy">
+                        <strong>
+                            오늘의 한 끼를
+                            <br>
+                            알차게.
+                        </strong>
+                        <small>영양 정보를 확인하고 식단에 담아보세요.</small>
+                        <span class="mosaic-cta">
+                            식단 추천 보기
+                            <img class="cta-icon" src="/assets/icons/direction.svg" alt="">
+                        </span>
+                    </span>
+                </a>
+                <a class="mosaic-card rag-card" href="/health/analysis">
+                    <span class="mosaic-type">INSIGHT · 건강 분석</span>
+                    <span class="rag-deco">
+                        <img src="/assets/icons/insight.svg" alt="">
+                    </span>
+                    <span class="mosaic-copy">
+                        <strong>
+                            내 건강 상태,
+                            <br>
+                            자세히 읽기.
+                        </strong>
+                        <small>분석 요약과 참고 근거를 확인해 보세요.</small>
+                        <span class="mosaic-cta">
+                            상세보기
+                            <img class="cta-icon" src="/assets/icons/direction.svg" alt="">
+                        </span>
+                    </span>
+                </a>
+            </div>
+        </section>
+        <section class="goal-strip">
+            <div>
+                <span class="dash-kicker">나의 목표</span>
+                <h2>{% if result_goal and result_goal['exercise_goal_weekly_count'] != none %}운동 주 {{result_goal['exercise_goal_weekly_count']}}회{% else %}운동 목표 미설정{% endif %}
+                · {% if result_goal and result_goal['meal_goal_kcal'] != none %}식사 하루 {{'{:,.0f}'.format(result_goal['meal_goal_kcal'])}} kcal{% else %}식단 목표 미설정{% endif %}</h2>
+                <p>마이페이지에서 목표를 설정하고 운동계획과 실제 수행 기록을 관리하세요.</p>
+            </div>
+            <a href="/mypage/account">
+                목표 관리
+                <img class="cta-icon" src="/assets/icons/direction.svg" alt="">
+            </a>
+        </section>
+    </div>
+</div>
+{% endblock %}

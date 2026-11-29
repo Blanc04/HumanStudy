@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>회원가입 4/4 · 가입완료 | JAVA</title>
+    <link rel="stylesheet" href="/css/auth.css">
+    <link rel="stylesheet" href="/css/theme-dark.css">
+</head>
+
+<body>
+    <main class="ui-auth-shell signup-shell">
+        <a class="ui-auth-brand" href="/auth/login"><span>JAVA</span><small>나에게 맞는 건강한 하루</small></a>
+        <section class="signup-card" aria-labelledby="signup-title" data-signup-stepper data-current-step="4" style="--signup-progress:100.0000%">
+            <div class="signup-card-heading">
+                <div>
+                    <p class="ui-kicker">JAVA WELLNESS</p>
+                    <h1 id="signup-title">회원가입</h1>
+                </div>
+                <span class="signup-step-count" data-step-count>STEP 4 / 4</span>
+            </div>
+            <nav aria-label="회원가입 진행 단계" class="signup-stepper">
+                <ol class="signup-step-cards">
+                    <li data-step-indicator="1" class="is-complete">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="7" y="2.5" width="10" height="19" rx="2"/>
+                                <path d="M10 5h4M11.5 18.5h1"/>
+                            </svg>
+                        </span>
+                        <small>STEP 1</small>
+                        <strong>실명인증</strong>
+                    </li>
+                    <li data-step-indicator="2" class="is-complete">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 3v17M4 7h16M7 7 4 15h6L7 7ZM17 7l-3 8h6l-3-8ZM8 20h8"/>
+                            </svg>
+                        </span>
+                        <small>STEP 2</small>
+                        <strong>약관동의</strong>
+                    </li>
+                    <li data-step-indicator="3" class="is-complete">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="m4 20 4.4-1 10.8-10.8a2.4 2.4 0 0 0-3.4-3.4L5 15.6 4 20ZM14.8 5.8l3.4 3.4"/>
+                            </svg>
+                        </span>
+                        <small>STEP 3</small>
+                        <strong>회원정보 입력</strong>
+                    </li>
+                    <li data-step-indicator="4" class="is-complete" aria-current="step">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="9" cy="8" r="2.8"/>
+                                <circle cx="17.4" cy="8.5" r="2.2"/>
+                                <path d="M2.5 20v-1.6A5.4 5.4 0 0 1 7.9 13h2.2a5.4 5.4 0 0 1 5.4 5.4V20H2.5ZM16 13.5h1.2a4.3 4.3 0 0 1 4.3 4.3V20H18"/>
+                            </svg>
+                        </span>
+                        <small>STEP 4</small>
+                        <strong>가입완료</strong>
+                    </li>
+                </ol>
+                <div class="signup-progress" aria-hidden="true">
+                    <span class="signup-progress-fill" data-progress-fill></span>
+                    <span class="signup-progress-point is-complete" data-progress-point="1"></span>
+                    <span class="signup-progress-point is-complete" data-progress-point="2"></span>
+                    <span class="signup-progress-point is-complete" data-progress-point="3"></span>
+                    <span class="signup-progress-point is-complete" data-progress-point="4"></span>
+                </div>
+            </nav>
+            <p class="signup-feedback" data-step-feedback role="status" aria-live="polite"></p>
+            <section class="signup-panel signup-success" data-step-panel="4" aria-labelledby="signup-step-4-title">
+                <span class="signup-success-mark" aria-hidden="true">✓</span>
+                <h2 id="signup-step-4-title">가입이 완료되었어요!</h2>
+                <p>JAVA와 함께 건강한 하루를 시작해 보세요.</p>
+                <a class="signup-next" href="/auth/login">로그인하러 가기</a>
+            </section>
+        </section>
+        <p class="ui-auth-back"><a href="/auth/login">로그인으로 돌아가기</a></p>
+    </main>
+</body>
+</html>
+

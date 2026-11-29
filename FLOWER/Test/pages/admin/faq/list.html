@@ -1,0 +1,105 @@
+{% extends "pages/layout/admin_layout.html" %}
+
+{% block title %}관리자 · FAQ 관리 | FLOWER{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="/css/admin/pages.css">
+{% endblock %}
+
+{% block content %}
+<!-- 관리자 · FAQ 관리 화면 시작: 예시 데이터는 HTML에 직접 작성 -->
+<div data-admin-section="faq">
+    <div class="admin-page">
+        <div class="page-title">
+            <div>
+                <h1>FAQ 관리</h1>
+            </div>
+        </div>
+        <div class="filter-bar admin-query-bar admin-query-bar--simple">
+            <div class="field">
+                <label for="admin-faq-query">FAQ 검색</label>
+                <input class="input" id="admin-faq-query" name="admin_faq_query" type="search"
+                    placeholder="검색어를 입력해 주세요" value="{{ query }}">
+            </div>
+            <div class="field"><label for="admin-faq-sort">정렬</label>
+                <select class="select" id="admin-faq-sort"
+                    name="admin-faq-sort">
+                    <option {% if sort == '최신순' %}selected{% endif %}>최신순</option>
+                    <option {% if sort == '오래된 순' %}selected{% endif %}>오래된 순</option>
+                </select></div>
+            <button type="button" class="button button--primary" data-action="search">검색</button>
+            <button type="button" class="button " data-action="reset-filter">검색 조건 초기화</button>
+        </div>
+        <div class="form-actions">
+            <a class="button button--primary" href="/admin/faq/write">FAQ 등록</a>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <caption class="visually-hidden">질문 · 관리 목록 예시</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">질문</th>
+                        <th scope="col">관리</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for faq in faqs %}
+                    <tr>
+                        <td>
+                            <a class="table-link" href="/admin/faq/edit?faq_code={{ faq['faq_code'] }}">{{ faq['faq_title'] }}</a>
+                        </td>
+                        <td>
+                            <div class="row faq-admin-actions"><a class="button button--small"
+                                    href="/admin/faq/edit?faq_code={{ faq['faq_code'] }}">FAQ 수정</a>
+                                    <button type="button"
+                                    class="button button--small button--danger" data-action="delete-faq"
+                                    data-faq-id="{{ faq['faq_code'] }}">FAQ 삭제
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <!-- <p class="field-help">FAQ 공개 설정은 최종 ERD 기준 개발 보류입니다.</p> -->
+    </div>
+</div>
+<nav class="pagination" aria-label="목록 페이지">
+
+    {% if faqsPage > 1 %}
+        <a href="/admin/faq?faqsPage={{ faqsPage - 1 }}">
+            <button type="button">이전</button>
+        </a>
+    {% else %}
+        <button type="button" disabled>이전</button>
+    {% endif %}
+
+    {% for i in range(1, faqs_total_page + 1) %}
+        {% if i <= 2 or i >= faqs_total_page - 1 or (i >= faqsPage - 2 and i <= faqsPage + 2) %}
+            <a href="/admin/faq?faqsPage={{ i }}">
+                <button type="button"
+                    {% if i == faqsPage %}aria-current="page"{% endif %}>
+                    {{ i }}
+                </button>
+            </a>
+        {% elif i == 3 or i == faqsPage + 3 %}
+            <span>...</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if faqsPage < faqs_total_page %}
+        <a href="/admin/faq?faqsPage={{ faqsPage + 1 }}">
+            <button type="button">다음</button>
+        </a>
+    {% else %}
+        <button type="button" disabled>다음</button>
+    {% endif %}
+
+</nav>
+<!-- 관리자 · FAQ 관리 화면 종료: 저장·삭제·인증·검색 처리 등은 팀에서 연결 -->
+{% endblock %}
+
+{% block js %}
+<script src="/js/admin/faq/list.js" defer></script>
+{% endblock %}

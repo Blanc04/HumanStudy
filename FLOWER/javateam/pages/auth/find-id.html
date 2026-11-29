@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>아이디 찾기 | JAVA</title>
+    <link rel="stylesheet" href="/css/auth.css">
+    <link rel="stylesheet" href="/css/theme-dark.css">
+    <script src="/assets/js/auth_find_id.js" defer></script>
+    <link rel="stylesheet" href="/css/forest-theme.css">
+</head>
+
+<body>
+    <main class="ui-auth-shell">
+        <a class="ui-auth-brand forest-auth-brand" href="/auth/login"><img src="/assets/forest/java-leaf-logo.png" alt=""><span>JAVA</span><small>나에게 맞는 건강한 하루</small></a>
+        <section class="ui-auth-card">
+            <p class="ui-kicker">JAVA WELLNESS</p>
+            <h1>아이디 찾기</h1>
+            <p class="ui-auth-intro">가입 시 등록한 이름과 이메일로 아이디를 확인하세요.</p>
+            <form id="find-id-request-form" data-form="find-id" data-next-modal="find-id-code-modal" action="/auth/find/id/check" method="post">
+                <div class="ui-field">
+                    <label for="field-name">이름 <span class="ui-required">필수</span></label>
+                    <input id="field-name" name="name" type="text" placeholder="이름을 입력하세요" value="{{ name or '' }}" required>
+                </div>
+                <div class="ui-field">
+                    <label for="field-email">이메일 <span class="ui-required">필수</span></label>
+                    <input id="field-email" name="email" type="email" placeholder="가입한 이메일을 입력하세요" value="{{ email or '' }}" required>
+                </div>
+                <button class="login-button" type="submit">인증 메일 받기</button>
+            </form>
+            <div class="ui-auth-modal {% if showCodeModal %}is-open{% endif %}" id="find-id-code-modal" role="dialog" aria-modal="true" aria-labelledby="find-id-code-modal-title" aria-hidden="{{ 'false' if showCodeModal else 'true' }}">
+                <div class="ui-auth-modal-backdrop" data-modal-close></div>
+                <div class="ui-auth-modal-box">
+                    <div class="ui-auth-modal-heading">
+                        <h2 id="find-id-code-modal-title">메일을 발송했어요</h2>
+                        <button type="button" class="ui-auth-modal-close" aria-label="닫기" data-modal-close>×</button>
+                    </div>
+                    <p>이메일로 받은 인증번호를 입력해 주세요.</p>
+                    {% if id_isCheck == False %}
+                    <p role="alert" style="color: #b94e4e; font-weight: 700;">
+                        인증번호가 틀렸습니다. 다시 입력해 주세요.
+                    </p>
+                    {% endif %}
+                    <form data-form="find-id-code" action="/auth/find/id/verify" method="post">
+                        <fieldset class="ui-code-fieldset">
+                            <legend>이메일 인증번호 6자리</legend>
+                            <div class="ui-code-boxes">
+                                <input name="id-code-1" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code" aria-label="인증번호 1번째 자리" required>
+                                <input name="id-code-2" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code" aria-label="인증번호 2번째 자리" required>
+                                <input name="id-code-3" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code" aria-label="인증번호 3번째 자리" required>
+                                <input name="id-code-4" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code" aria-label="인증번호 4번째 자리" required>
+                                <input name="id-code-5" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code" aria-label="인증번호 5번째 자리" required>
+                                <input name="id-code-6" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code" aria-label="인증번호 6번째 자리" required>
+                            </div>
+                        </fieldset>
+                        <div class="ui-code-meta">
+                            <button type="submit" data-action="resend-id-code" form="find-id-request-form">
+                                재인증
+                            </button>
+                            <p id="resend-status" style="display: none;">
+                                인증번호를 다시 요청 중입니다…
+                            </p>
+                            <span>
+                                남은 시간
+                                <time data-countdown="id">05:00</time>
+                            </span>
+                            <button type="button" data-action="extend-id-code">시간 연장</button>
+                        </div>
+                        <div class="ui-auth-modal-actions">
+                            <button class="ui-button ui-button-primary" type="submit" data-action="verify-id-code">다음</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="ui-auth-modal {% if id_isCheck == True %}is-open{% endif %}" id="find-id-result-modal" role="dialog" aria-modal="true" aria-labelledby="find-id-result-modal-title" aria-hidden="{{ 'false' if showCodeModal else 'true' }}">
+                <div class="ui-auth-modal-backdrop" data-modal-close></div>
+                <div class="ui-auth-modal-box">
+                    <div class="ui-auth-modal-heading">
+                        <h2 id="find-id-result-modal-title">아이디를 찾았어요</h2>
+                        <button type="button" class="ui-auth-modal-close" aria-label="닫기" data-modal-close>×</button>
+                    </div>
+                    <p>비밀번호를 잊으셨다면 비밀번호 찾기로 이동해 주세요.</p>
+                    <div class="ui-found-id" data-field="found-id">{{ findID }}</div>
+                    <div class="ui-auth-modal-actions">
+                        <a class="ui-button ui-button-ghost" href="/auth/find/password">비밀번호 찾기</a>
+                        <a class="ui-button ui-button-primary" href="/auth/login">로그인하러 가기</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <p class="ui-auth-back"><a href="/auth/login">로그인으로 돌아가기</a></p>
+    </main>
+    {% if verify_error %}
+    <div class="ui-auth-modal is-open"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="login-error-title"
+        aria-describedby="login-error-message">
+        <div class="ui-auth-modal-backdrop"></div>
+        <div class="ui-auth-modal-box">
+            <div class="ui-auth-modal-heading">
+                <h2 id="login-error-title">인증메일을 보낼 수 없습니다</h2>
+            </div>
+            <p id="login-error-message">{{ verify_error }}</p>
+            <div class="ui-auth-modal-actions">
+                <a class="ui-button ui-button-primary" href="/auth/find/id">확인</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</body>
+</html>

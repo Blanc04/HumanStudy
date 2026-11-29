@@ -19,35 +19,44 @@ app.mount(
 
 EXCLUDE_PATH = [
     '/join',
-    '/login',
+    '/login'
 ]
 
 @app.middleware('http')
-async def login_check(request: Request, call_next):
+async def login_check(request:Request, call_next):
 
-    # 로그인 검사 제외
+    # # 로그인 검사 제외 (사용자가 어떤 주소로 들어왔는지)
+    # url_path = request.url.path
+    # print('url_path', url_path)
+    # # if url_path == '/login' :
+    # #     return await call_next(request)
+    # # if url_path != '/login' :
+    # if url_path not in EXCLUDE_PATH :
+
+    # # 세션에 로그인 정보가 없으면 로그인 페이지로 이동
+    #     isLogin = request.session.get('isLogin', None)
+    # # if not isLogin:
+    # # if isLogin is None:
+    #     if 'isLogin' not in request.session :
+    #         return RedirectResponse (
+    #             url='/login',
+    #             status_code = 302
+    #         )
+    # # 그렇지 않으면 원래 하려던 일 계속 하기
+    # return await call_next(request)
+
     url_path = request.url.path
-    print('url_path', url_path)
-    # if url_path != '/login' :
-    #     return await call_next(request)
-    if url_path not in EXCLUDE_PATH or not url_path.startswith('/static'):
-        # 제외 경로거나
-        # /static으로 시작한다면
-        # 그냥 통과
+    print('urp_path', url_path)
+
+    if url_path in EXCLUDE_PATH or url_path.startswith('/static'):
         return await call_next(request)
     else :
-
-        # 세션에 로그인 정보가 없으면 로그인 페이지로 이동
-        isLogin = request.session.get('isLogin', None)
-        # if not isLogin :
-        # if not isLogin is None :
-        if 'isLogin' in request.session :
-            return RedirectResponse(
+        if 'isLogin' not in request.session :
+            return RedirectResponse (
                 url='/login',
                 status_code = 302
             )
         else :
-            # 그렇지 않으면 원래 하려던 일 계속 하기
             return await call_next(request)
 
 app.add_middleware(

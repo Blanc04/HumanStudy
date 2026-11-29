@@ -1,0 +1,75 @@
+{% extends 'pages/admin-layout.html' %}
+
+{% block page_title %}
+<title>관리자 홈 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/admin.css">
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <p class="eyebrow">ADMIN</p>
+    <h1>관리자 홈</h1>
+    <p>서비스 운영 현황을 확인하세요.</p>
+</div>
+<section class="admin-welcome">
+    <div>
+        <span class="ui-kicker">JAVA ADMIN</span>
+        <h2>관리자님, 일하실 시간입니다.</h2>
+        <p>오늘의 서비스 현황을 살펴보고 필요한 업무를 시작해 보세요.</p>
+        <a href="/dashboard/index" class="admin-home-link">일반 홈페이지로 이동 ↗</a>
+    </div>
+    <img src="/assets/forest/java-leaf-logo.png" alt="" aria-hidden="true">
+</section>
+<div class="ui-grid ui-grid-three">
+    <a class="ui-feature tone-mint" href="/admin/members">
+        <img src="/assets/icons/body.svg" alt="">
+        <span>
+            <strong>회원 관리</strong>
+            <small>가입 회원 현황</small>
+        </span>
+        <img class="ui-arrow" src="/assets/icons/direction.svg" alt="">
+    </a>
+    <a class="ui-feature tone-blue" href="/admin/boards">
+        <img src="/assets/icons/wellness.svg" alt="">
+        <span>
+            <strong>게시판 관리</strong>
+            <small>게시글·댓글 확인</small>
+        </span>
+        <img class="ui-arrow" src="/assets/icons/direction.svg" alt="">
+    </a>
+    <a class="ui-feature tone-peach" href="/admin/support">
+        <img src="/assets/icons/insight.svg" alt="">
+        <span>
+            <strong>고객센터 관리</strong>
+            <small>문의·건의·FAQ 확인</small>
+        </span>
+        <img class="ui-arrow" src="/assets/icons/direction.svg" alt="">
+    </a>
+</div>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>운영 현황</h2>
+    </div>
+    <div class="ui-sample-stats">
+        <div class="ui-sample-stat">
+            <span>가입 회원</span>
+            <strong>{{ signupUser }}명</strong>
+            <!-- <small>정상</small> -->
+        </div>
+        <div class="ui-sample-stat">
+            <span>이번 주 게시글</span>
+            <strong>{{ createNew }}건</strong>
+            <!-- <small>예시</small> -->
+        </div>
+        <div class="ui-sample-stat">
+            <span>답변 대기</span>
+            <strong>{{ waitReply }}건</strong>
+            <!-- <small>예시</small> -->
+        </div>
+    </div>
+</section>
+{% endblock %}

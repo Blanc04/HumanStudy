@@ -1,0 +1,166 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>식단 추천 | JAVA 건강관리</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/health.css">
+<link rel="stylesheet" href="/css/activity-plans.css">
+<script src="/assets/js/health_meal.js" defer></script>
+<link rel="stylesheet" href="/css/health-recommendation.css">
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">건강관리</p>
+        <h1>식단 추천</h1>
+        <p class="muted">내 건강정보와 운동·식단 계획을 확인하세요.</p>
+    </div>
+</div>
+<div class="health-layout recommendation-page recommendation-meal">
+    <div class="health-primary">
+        <nav class="health-tabs" aria-label="건강관리 메뉴">
+            <a href="/health/overview" class="" >전체보기</a>
+            <a href="/health/body" class="" >신체정보</a>
+            <a href="/health/exercise" class="" >운동 추천</a>
+            <a href="/health/meal" class="is-active" aria-current=page>식단 추천</a>
+            <a href="/health/analysis" class="" >건강 분석(RAG)</a>
+        </nav>
+        <section class="hero">
+            <div>
+                <span class="hero-label">나의 건강관리</span>
+                <h2>식사는 내 몸을 돌보는 시간</h2>
+                <p>영양 정보를 살펴보고 오늘의 식단을 계획해 보세요.</p>
+            </div>
+        </section>
+        <section class="card panel">
+            <div class="panel-header">
+                <h2>분석에서 찾은 식단 자료</h2>
+            </div>
+
+            {% if selected_source %}
+            <span class="food-source-badge">{% if selected_source.get('doc_type') == 'generic' %}일반 식품 대표 자료{% else %}개별 식품 자료{% endif %}</span>
+            <h3>{{selected_source['title']}}</h3>
+            {% if selected_source.get('nutrition_basis') %}
+            <p class="muted">{{selected_source['nutrition_basis']['value']}} {{selected_source['nutrition_basis']['unit']}} 기준 영양정보 · {{selected_source.get('category', '')}}</p>
+            <div class="food-nutrient-grid">
+                <div><span>열량</span><strong>{% if selected_source['per_100'].get('energy_kcal') != none %}{{selected_source['per_100']['energy_kcal']}} <small>kcal</small>{% else %}미확인{% endif %}</strong></div>
+                <div><span>탄수화물</span><strong>{% if selected_source['per_100'].get('carbohydrate_g') != none %}{{selected_source['per_100']['carbohydrate_g']}} <small>g</small>{% else %}미확인{% endif %}</strong></div>
+                <div><span>단백질</span><strong>{% if selected_source['per_100'].get('protein_g') != none %}{{selected_source['per_100']['protein_g']}} <small>g</small>{% else %}미확인{% endif %}</strong></div>
+                <div><span>지방</span><strong>{% if selected_source['per_100'].get('fat_g') != none %}{{selected_source['per_100']['fat_g']}} <small>g</small>{% else %}미확인{% endif %}</strong></div>
+                <div><span>당류</span><strong>{% if selected_source['per_100'].get('sugar_g') != none %}{{selected_source['per_100']['sugar_g']}} <small>g</small>{% else %}미확인{% endif %}</strong></div>
+                <div><span>나트륨</span><strong>{% if selected_source['per_100'].get('sodium_mg') != none %}{{selected_source['per_100']['sodium_mg']}} <small>mg</small>{% else %}미확인{% endif %}</strong></div>
+                <div><span>식이섬유</span><strong>{% if selected_source['per_100'].get('fiber_g') != none %}{{selected_source['per_100']['fiber_g']}} <small>g</small>{% else %}미확인{% endif %}</strong></div>
+            </div>
+            {% else %}<div class="result-box recommendation-content">{{selected_source['content']}}</div>{% endif %}
+
+            {% if selected_plan %}
+            <div class="food-plan-summary">
+                <span>추천 계획 · 실제 섭취 기록 아님</span>
+                <h4>제안 섭취량 {{selected_plan['serving_amount']}} {{selected_plan['serving_unit']}}</h4>
+                <p>{% if selected_plan['planned_kcal'] != none %}예상 열량 {{'{:,.2f}'.format(selected_plan['planned_kcal'])}} kcal{% else %}열량 미확인{% endif %} · {{selected_plan['amount_basis']}}</p>
+                <p class="food-plan-description">{{selected_plan['plan_content']}}</p>
+            </div>
+            {% else %}<p class="note">검색 근거 자료이며 해당 식품의 추천 계획은 없습니다. 이전 분석이라면 식단 질문을 새로 해주세요.</p>{% endif %}
+
+            <p class="note">영양값은 자료를 기준으로 한 참고값입니다. 제품·조리법·실제 섭취량에 따라 다를 수 있고, 미확인은 0을 의미하지 않습니다.</p>
+            <div class="exercise-source-actions">
+                {% if selected_plan %}<button type="button" class="ui-button ui-button-primary" data-modal-open="meal-plan-modal">식단계획에 추가</button>{% endif %}
+                <a class="ui-button ui-button-ghost" href="/health/analysis?rag_code={{result_rag['rag_code']}}">분석 결과로 돌아가기</a>
+            </div>
+            {% else %}
+            <div class="result-box"><p>최근 분석에 연결된 식품 자료가 없습니다.</p><a href="/health/analysis">건강 분석에서 식단 질문하기 →</a></div>
+            {% endif %}
+        </section>
+
+        {% if meal_sources %}
+        <section class="card panel">
+            <div class="panel-header">
+                <h2>같은 분석의 다른 식단 자료</h2>
+            </div>
+
+            <ul class="recommendation-source-list">
+                {% for source in meal_sources %}
+                <li>
+                    <a href="/health/meal?rag_code={{result_rag['rag_code']}}&amp;source_id={{source['document_id']|urlencode}}"
+                        {% if selected_source and source['document_id'] == selected_source['document_id'] %}
+                        class="is-selected" aria-current="true"
+                        {% endif %}>
+
+                        <span class="recommendation-source-number">{{loop.index}}</span>
+                        <span class="recommendation-source-title">{{source['title']}}</span>
+
+                        {% if selected_source and source['document_id'] == selected_source['document_id'] %}
+                        <span class="recommendation-source-state">보는 중</span>
+                        {% else %}
+                        <span class="recommendation-source-arrow" aria-hidden="true">↗</span>
+                        {% endif %}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}        
+        {% if selected_plan %}
+        <div class="modal" id="meal-plan-modal" role="dialog" aria-modal="true" aria-labelledby="meal-modal-title" aria-hidden="true">
+            <div class="modal-backdrop" data-meal-plan-close></div>
+            <div class="modal-dialog activity-plan-dialog">
+                <h2 id="meal-modal-title">식단계획에 추가</h2>
+                <p>식사 예정일과 양을 확인해주세요. 식품 한 개를 계획으로 저장합니다.</p>
+                <form id="meal-plan-form" class="activity-plan-form" action="/health/meal/plan/save" method="post"
+                      data-basis="{{selected_source['nutrition_basis']['value']}}"
+                      data-energy="{{selected_source['per_100']['energy_kcal'] if selected_source['per_100'].get('energy_kcal') != none else ''}}">
+                    <input type="hidden" name="rag_code" value="{{result_rag['rag_code']}}">
+                    <input type="hidden" name="source_id" value="{{selected_source['document_id']}}">
+                    <div class="activity-plan-fields">
+                        <div class="ui-field"><label for="meal-plan-date">식사 예정일</label><input type="date" id="meal-plan-date" name="planned_date" required></div>
+                        <div class="ui-field"><label for="meal-plan-category">식사 구분</label><select id="meal-plan-category" name="meal_category" required><option value="아침">아침</option><option value="점심">점심</option><option value="저녁">저녁</option><option value="간식">간식</option></select></div>
+                    </div>
+                    <div class="ui-field"><label for="meal-plan-title">식단 제목</label><input type="text" id="meal-plan-title" name="plan_title" maxlength="255" value="{{selected_plan['title']}}" required></div>
+                    <div class="activity-plan-fields">
+                        <div class="ui-field"><label for="meal-plan-amount">계획 섭취량 ({{selected_plan['serving_unit']}})</label><input type="number" id="meal-plan-amount" name="serving_amount" value="{{selected_plan['serving_amount']}}" min="0.01" max="10000" step="0.01" required></div>
+                        <div class="ui-field"><label for="meal-plan-kcal">계산된 예정 열량 (kcal)</label><input type="text" id="meal-plan-kcal" readonly value="{{selected_plan['planned_kcal'] if selected_plan['planned_kcal'] != none else '미확인'}}"></div>
+                    </div>
+                    <p class="activity-plan-help">{{selected_plan['amount_basis']}}입니다. 같은 단위로 양을 바꾸면 열량을 다시 계산합니다. 실제 섭취량 집계에는 포함되지 않습니다.</p>
+                    <div class="ui-field"><label for="meal-plan-content">계획 메모</label><textarea id="meal-plan-content" name="plan_content" rows="4" maxlength="4000" required>{{selected_plan['plan_content']}}</textarea></div>
+                    <p id="meal-plan-error" role="alert" hidden></p>
+                    <div class="modal-actions"><button type="button" class="button-secondary" data-meal-plan-close>취소</button><button type="submit" class="button-primary" id="meal-plan-submit">계획에 추가</button></div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <aside class="side-stack" aria-label="현재 건강 상태 요약">
+        <section class="card side-card">
+            <h3>최근 건강 분석</h3>
+            {% if latest_analysis %}
+            <p class="muted">{{latest_analysis['rag_created_at'].strftime('%Y.%m.%d %H:%M')}}</p>
+            <p>{{latest_analysis['rag_question']}}</p>
+            <a href="/health/analysis?rag_code={{latest_analysis['rag_code']}}">분석 보기 →</a>
+            {% else %}<p class="muted">아직 저장된 분석이 없습니다.</p><a href="/health/analysis">질문하기 →</a>{% endif %}
+        </section>
+        <section class="card side-card">
+            <h3>현재 나의 목표</h3>
+            {% if result_goal and result_goal['exercise_goal_weekly_count'] != none %}
+            <p>운동 주 {{result_goal['exercise_goal_weekly_count']}}회 · 회당 {{result_goal['exercise_goal_minutes']}}분</p>
+            {% else %}<p class="muted">운동 목표 미설정</p>{% endif %}
+            {% if result_goal and result_goal['meal_goal_kcal'] != none %}
+            <p>식사 하루 {{'{:,.0f}'.format(result_goal['meal_goal_kcal'])}} kcal</p>
+            {% else %}<p class="muted">식단 목표 미설정</p>{% endif %}
+            <a href="/mypage/account">목표 관리 →</a>
+        </section>
+        <section class="card side-card">
+            <h3>최근 실제 측정 기록</h3>
+            {% if result_health %}
+            <p class="muted">{{result_health['health_occurred_at'].strftime('%Y.%m.%d %H:%M')}}</p>
+            <p>신장 {{result_health['health_record_height'] if result_health['health_record_height'] != none else '-'}} cm<br>
+                체중 {{result_health['health_record_weight'] if result_health['health_record_weight'] != none else '-'}} kg</p>
+            {% else %}<p class="muted">아직 건강 기록이 없습니다.</p>{% endif %}
+            <a href="/mypage/health/records">기록 보기 →</a>
+        </section>
+    </aside>
+</div>
+{% endblock %}

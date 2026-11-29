@@ -1,0 +1,98 @@
+
+{% extends "pages/layout/layout.html" %}
+
+{% block title %}게시글 작성 | FLOWER{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="/css/board/pages.css" />
+{% endblock %}
+
+{% block content %}
+
+<div class="container service-page">
+
+  <p class="breadcrumb">
+    <a href="/">홈</a> <span>/</span> 게시글 작성
+  </p>
+
+  <div class="page-title">
+    <div>
+      <h1>게시글 작성</h1>
+    </div>
+  </div>
+
+  <section class="content-card">
+
+    <h2>새 게시글</h2>
+
+    <form action="/board/free/write" method="post">
+
+      <!-- 제목 -->
+      <div class="field">
+        <label for="post-title">제목</label>
+        <input
+          class="input"
+          id="post-title"
+          name="board_title"
+          type="text"
+          placeholder="제목을 입력해 주세요"
+          required
+        />
+      </div>
+
+      <!-- 본문 -->
+      <div class="field">
+        <label for="post-content">본문</label>
+        <textarea
+          class="textarea"
+          id="post-content"
+          name="board_content"
+          rows="5"
+          placeholder="여행 이야기를 들려주세요."
+          required
+        ></textarea>
+      </div>
+
+      <!-- 공개 여부 -->
+      <div class="field">
+        <label for="visibility">공개 여부</label>
+        <select
+          class="select"
+          id="visibility"
+          name="board_private"
+        >
+          <option value="0">공개</option>
+          <option value="1">비공개</option>
+        </select>
+      </div>
+
+      <p class="message">
+        신규 게시글을 등록합니다.
+      </p>
+
+      <!-- 버튼 -->
+      <div class="form-actions action-group-balanced">
+
+        <a class="button" href="/board/free">
+          작성 취소
+        </a>
+
+        <button
+          type="submit"
+          class="button button--primary"
+        >
+          게시글 등록
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script src="/js/board/free/write.js" defer></script>
+{% endblock %}

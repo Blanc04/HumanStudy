@@ -1,0 +1,288 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>건강 분석 | JAVA 건강관리</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/health.css">
+<script src="/assets/js/health_analysis.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow">건강관리</p>
+    <h1>건강 분석</h1>
+    <p class="muted">
+        내 건강정보와 실제 기록을 바탕으로 질문해 보세요.
+    </p>
+</div>
+
+<div class="health-layout" id="health-analysis">
+    <div class="health-primary">
+        <nav class="health-tabs" aria-label="건강관리 메뉴">
+            <a href="/health/overview">전체보기</a>
+            <a href="/health/body">신체정보</a>
+            <a href="/health/exercise">운동 추천</a>
+            <a href="/health/meal">식단 추천</a>
+            <a href="/health/analysis"
+                class="is-active" aria-current="page">
+                건강 분석
+            </a>
+        </nav>
+
+        <section class="card panel">
+            <div class="panel-header">
+                <div>
+                    <h2>건강 분석 상세</h2>
+                    <p class="muted">
+                        저장된 분석은 당시 정보를 기준으로 표시합니다.
+                    </p>
+                </div>
+
+                {% if result_rag %}
+                <span class="status-badge">분석 완료</span>
+                {% endif %}
+            </div>
+
+            {% if result_rag %}
+            <p class="analysis-created">
+                {{ result_rag['rag_created_at'].strftime('%Y.%m.%d %H:%M') }}
+                분석
+            </p>
+
+            <div class="analysis-question">
+                <strong>내 질문</strong>
+                <p>{{ result_rag['rag_question'] }}</p>
+            </div>
+
+            <div class="result-box analysis-answer">{{ result_rag['rag_answer'] or '저장된 답변이 없습니다.' }}</div>
+
+            {% if analysis_input %}
+
+            <details class="analysis-basis">
+                <summary>분석 당시 기준 확인</summary>
+
+                <p>
+                    기초정보 기준일:
+                    {{ analysis_input.get('criteria', {}).get('profile_recorded_at', '-') }}
+                </p>
+
+                <p>
+                    기준 신장:
+                    {{ analysis_input.get('profile', {}).get('record_info_height') or '-' }} cm
+                    · 체중:
+                    {{ analysis_input.get('profile', {}).get('record_info_weight') or '-' }} kg
+                </p>
+
+                <p>
+                    기초정보 기준 BMI:
+                    {{ analysis_input.get('profile_bmi') if analysis_input.get('profile_bmi') != none else '-' }}
+                </p>
+
+                <p>
+                    당시 운동 목표:
+                    주 {{ analysis_input.get('goal', {}).get('exercise_goal_weekly_count') or '-' }}회
+                    · 회당 {{ analysis_input.get('goal', {}).get('exercise_goal_minutes') or '-' }}분
+                </p>
+
+                <p>
+                    당시 식사 목표:
+                    {{ analysis_input.get('goal', {}).get('meal_goal_kcal') if analysis_input.get('goal', {}).get('meal_goal_kcal') != none else '-' }}
+                    kcal
+                </p>
+
+                <p>
+                    운동 집계:
+                    {{ analysis_input.get('criteria', {}).get('exercise_week_start', '-') }}
+                    ~ {{ analysis_input.get('criteria', {}).get('analyzed_at', '-') }}
+                </p>
+
+                <p>
+                    운동·식사 상세 기록 조회:
+                    {{ analysis_input.get('criteria', {}).get('recent_start', '-') }}부터
+                </p>
+
+                <p>
+                    이번 주 완료 운동:
+                    {{ analysis_input.get('summary', {}).get('weekly_done', 0) }}회
+                </p>
+
+                <p>
+                    오늘 확인된 섭취 열량:
+                    {{ "{:,.0f}".format(analysis_input.get('summary', {}).get('today_kcal', 0)) }}
+                    kcal
+                </p>
+
+                <p>
+                    오늘 열량 미확인 음식:
+                    {{ analysis_input.get('summary', {}).get('unknown_food_count', 0) }}개
+                </p>
+
+                <small>
+                    {{ analysis_input.get('criteria', {}).get('detail_limits', '') }}를 함께 참고했습니다.
+                    오늘 집계는 분석 시각까지의 기록입니다.
+                </small>
+            </details>
+            {% endif %}
+
+            <h3 class="section-title">검색 근거</h3>
+
+            <ol class="source-list analysis-sources">
+                {% for source in sources %}
+                <li>
+                    <strong>
+                        {{ source.get('title', '검색 자료') }}
+                    </strong>
+
+                    {% if source.get('kind') == 'exercise' or source.get('index') == 'exercise_chunk' %}
+                    <a href="/health/exercise?rag_code={{ result_rag['rag_code'] }}&amp;source_id={{ source['document_id']|urlencode }}">
+                        운동 자료 보기 →
+                    </a>
+
+                    {% elif source.get('kind') == 'meal' %}
+                    <a href="/health/meal?rag_code={{ result_rag['rag_code'] }}&amp;source_id={{ source['document_id']|urlencode }}">
+                        식단 자료 보기 →
+                    </a>
+
+                    {% else %}
+                    <span>자료 종류 미확인</span>
+                    {% endif %}
+                </li>
+
+                {% else %}
+                <li>저장된 검색 근거가 없습니다.</li>
+                {% endfor %}
+            </ol>
+
+            <p class="note">
+                검색 근거는 답변 생성에 참고한 후보 자료이며,
+                개인에게 적합하다고 확정된 운동·식품 목록은 아닙니다.
+            </p>
+
+            {% else %}
+            <div class="result-box analysis-empty">
+                <h3>아직 저장된 분석이 없습니다.</h3>
+                <p>
+                    아래에 질문을 입력하면 기초정보와 최근 기록을 함께 확인합니다.
+                </p>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="card panel">
+            <div class="panel-header">
+                <h2>AI에게 질문하기</h2>
+            </div>
+
+            <form id="health-analysis-form"
+                action="/health/analysis/ask" method="post">
+
+                <div class="field analysis-search-field">
+                    <label for="analysis-search-type">추천 자료 종류</label>
+                    <select id="analysis-search-type" name="search_type">
+                        <option value="auto">자동 선택 · 질문 기준</option>
+                        <option value="exercise">운동</option>
+                        <option value="meal">식단</option>
+                        <option value="both">운동·식단</option>
+                    </select>
+                    <small>식단 질문은 식단을 선택하면 더 명확하게 검색할 수 있습니다.</small>
+                </div>
+
+                <div class="field">
+                    <label for="question">궁금한 내용을 입력하세요</label>
+
+                    <textarea id="question" name="question"
+                        rows="4" maxlength="2000" required
+                        placeholder="예: 이번 주 운동 기록이 내 목표와 비교해서 어떤가요?">{{draft_question or ''}}</textarea>
+                </div>
+
+                <p class="analysis-help">
+                    저장된 기초정보, 현재 목표와 최근 실제 기록을 사용합니다.
+                    상세 기록은 조회 건수에 제한이 있습니다.
+                </p>
+
+                <p id="health-analysis-status" role="status" hidden></p>
+                <p id="health-analysis-error" role="alert" hidden></p>
+
+                <div class="button-row">
+                    <button class="button-primary"
+                        id="health-analysis-submit" type="submit">
+                        분석하기
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <aside class="side-stack" aria-label="현재 정보와 분석 이력">
+        <section class="card side-card">
+            <h3>현재 내 건강 목표</h3>
+
+            {% if result_goal.get('exercise_goal_weekly_count') %}
+            <p>
+                운동 주 {{ result_goal['exercise_goal_weekly_count'] }}회
+                · 회당 {{ result_goal.get('exercise_goal_minutes') or '-' }}분
+            </p>
+            {% else %}
+            <p>운동 목표 미설정</p>
+            {% endif %}
+
+            {% if result_goal.get('meal_goal_kcal') != none %}
+            <p>
+                식단 하루
+                {{ "{:,.0f}".format(result_goal['meal_goal_kcal']) }}
+                kcal
+            </p>
+            {% else %}
+            <p>식단 목표 미설정</p>
+            {% endif %}
+
+            <a href="/mypage/account">목표 관리 →</a>
+        </section>
+
+        <section class="card side-card">
+            <h3>최근 측정 기록</h3>
+
+            {% if result_health %}
+            <p>
+                {{ result_health['health_occurred_at'].strftime('%Y.%m.%d') }}
+            </p>
+            <p>
+                신장
+                {{ result_health['health_record_height'] if result_health['health_record_height'] != none else '-' }}
+                cm
+            </p>
+            <p>
+                체중
+                {{ result_health['health_record_weight'] if result_health['health_record_weight'] != none else '-' }}
+                kg
+            </p>
+            {% else %}
+            <p>저장된 측정 기록이 없습니다.</p>
+            {% endif %}
+
+            <a href="/mypage/health/records">기록 보기 →</a>
+        </section>
+
+        <section class="card side-card">
+            <h3>최근 분석 이력</h3>
+
+            <ul class="analysis-history">
+                {% for history in result_history %}
+                <li>
+                    <a href="/health/analysis?rag_code={{ history['rag_code'] }}">
+                        {{ history['rag_question'] }}
+                    </a>
+                    <small>
+                        {{ history['rag_created_at'].strftime('%Y.%m.%d %H:%M') }}
+                    </small>
+                </li>
+                {% else %}
+                <li>저장된 분석이 없습니다.</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </aside>
+</div>
+{% endblock %}

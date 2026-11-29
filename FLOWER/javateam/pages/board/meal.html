@@ -1,0 +1,119 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>식단정보 게시판 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/board.css">
+<script src="/assets/js/board.js"></script>
+{% endblock %}
+
+{% block content %}
+{% if not board_list %}
+{# 기존
+<p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p>
+#}
+{% endif %}
+<div class="page-heading">
+    <p class="eyebrow">BOARD</p>
+    <h1>식단정보 게시판</h1>
+    <p>게시글을 살펴보고 이야기를 나눠보세요.</p>
+</div>
+<nav class="ui-tabs" aria-label="페이지 메뉴">
+    <a href="/board/index" class="" >전체</a>
+    <a href="/board/health/1" class="" >건강정보</a>
+    <a href="/board/exercise/1" class="" >운동정보</a>
+    <a href="/board/meal/1" class="is-active" aria-current=page>식단정보</a>
+</nav>
+<div class="ui-toolbar">
+    <form role="search" data-form="board-search" action="/board/meal/1" method="GET">
+        <label class="sr-only" for="search-meal">게시글 검색</label>
+        <input id="search" name="keyword" type="search" placeholder="제목 또는 내용을 검색하세요" value="{{ keyword }}">
+        <input id="order-column" name="order_column" type="hidden" value="{{order_column}}">
+        <button type="submit">검색</button>
+    </form>
+    <button type="button" class="ui-button ui-button-primary" data-modal-open="board-write">게시글 작성</button>
+</div>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>식단정보 게시글</h2>
+    </div>
+    <div class="ui-table-scroll">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">제목</th>
+                    <th scope="col">작성자</th>
+                    <th scope="col">작성일</th>
+                    <th scope="col">조회</th>
+                    <th scope="col">추천</th>
+                    <th scope="col">비추천</th>
+                    <th scope="col">댓글 수</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for board in board_list %}
+                <tr>
+                    <td>{{board.board_code}}</td>
+                    <td><button type="button" class="ui-table-link" data-modal-open="board-detail"
+                            value="{{board.board_code}}">{{board.board_title}}</button></td>
+                    <td>{{ board.user_name|board_name }}</td>
+                    <td>{{board.board_created_at}}</td>
+                    <td>{{board.board_view_count}}</td>
+                    <td data-field="post-likes">{{board.board_up_count}}</td>
+                    <td data-field="post-dislikes">{{board.board_down_count}}</td>
+                    <td data-field="post-comments">{{board.board_comment_count}}</td>
+                </tr>
+                {% endfor %}
+                {% if not board_list %}
+                <tr>
+                    <td>예시</td>
+                    <td><button type="button" class="ui-table-link" data-modal-open="board-detail">단백질이 충분한 점심 메뉴를 추천해 주세요</button></td>
+                    <td>이서준</td>
+                    <td>2026.09.29</td>
+                    <td>24</td>
+                    <td data-field="post-likes">5</td>
+                    <td data-field="post-dislikes">1</td>
+                    <td data-field="post-comments">2</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% if not board_list %}
+    <p class="ui-caption">등록된 게시글이 없습니다.</p>
+    {% endif %}
+{# 기존
+    <nav class="ui-pagination" aria-label="페이지 선택" data-pagination>
+        <a class="ui-page-control" {% if curr_page_group> 1 %} href="/board/meal/{{group_final_page -
+            10}}?keyword={{ keyword }}&amp;order_column={{ order_column }}"{% endif %}
+            data-page="{{group_final_page - 10}}" rel="prev" {% if curr_page_group == 1 %} aria-disabled="true" {% endif
+            %}>이전</a>
+        {% for i in range(group_first_page, group_final_page + 1)%}
+        <a class="ui-page-number {% if i == page_num %}is-active{% endif %}"
+            href="/board/meal/{{i}}?keyword={{ keyword }}&amp;order_column={{ order_column }}" data-page="{{i}}"
+            aria-current="page">{{i}}</a>
+        {% endfor %}
+        <a class="ui-page-control" {% if curr_page_group < paging_group_num %}
+            href="/board/meal/{{group_first_page + 10}}?keyword={{ keyword }}&amp;order_column={{ order_column }}"
+            {% endif %} data-page="{{group_first_page + 10}}" rel="next" {% if curr_page_group==paging_group_num %}
+            aria-disabled="true" {% endif %}>다음</a>
+    </nav>
+#}
+<!-- 추가: 페이지 그룹 및 검색어 유지 -->
+<nav class="ui-pagination" aria-label="페이지 선택" data-pagination>
+    <a class="ui-page-control" {% if curr_page_group > 1 %}href="/board/meal/{{ group_first_page - 1 }}?keyword={{ keyword|urlencode }}&amp;order_column={{ order_column|urlencode }}"{% endif %}
+       data-page="{{ group_first_page - 1 }}" rel="prev" {% if curr_page_group == 1 %}aria-disabled="true"{% endif %}>이전</a>
+    {% for i in range(group_first_page, group_final_page + 1) %}
+    <a class="ui-page-number {% if i == page_num %}is-active{% endif %}" href="/board/meal/{{ i }}?keyword={{ keyword|urlencode }}&amp;order_column={{ order_column|urlencode }}" data-page="{{ i }}" {% if i == page_num %}aria-current="page"{% endif %}>{{ i }}</a>
+    {% endfor %}
+    <a class="ui-page-control" {% if curr_page_group < paging_group_num %}href="/board/meal/{{ group_first_page + 10 }}?keyword={{ keyword|urlencode }}&amp;order_column={{ order_column|urlencode }}"{% endif %}
+       data-page="{{ group_first_page + 10 }}" rel="next" {% if curr_page_group >= paging_group_num %}aria-disabled="true"{% endif %}>다음</a>
+</nav>
+</section>
+{% include 'pages/board/detail-modal.html' %}
+{% include 'pages/board/board-write-modal.html' %}
+{% endblock %}
+

@@ -1,0 +1,106 @@
+{% extends "pages/layout/admin_layout.html" %}
+
+{% block title %}관리자 · 회원 관리 | FLOWER{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="/css/admin/pages.css">
+{% endblock %}
+
+{% block content %}
+<!-- 관리자 · 회원 관리 화면 시작: 예시 데이터는 HTML에 직접 작성 -->
+<div data-admin-section="members">
+    <div class="admin-page">
+        <div class="page-title">
+            <div>
+                <h1>회원 관리</h1>
+            </div>
+        </div>
+        <div class="filter-bar admin-query-bar">
+            <div class="field">
+                <label for="member-query">아이디·닉네임</label>
+                <input class="input" id="member-query" name="member_query" type="search" placeholder="검색어를 입력해 주세요" value="{{ query }}">
+            </div>
+            <div class="field">
+                <label for="member-state">이용 상태</label>
+                <select class="select" id="member-state" name="member_state">
+                    <option {% if status == '전체' %}selected{% endif %}>전체</option>
+                    <option {% if status == '정상' %}selected{% endif %}>정상</option>
+                    <option {% if status == '이용 제한' %}selected{% endif %}>이용 제한</option>
+                </select>
+            </div>
+            <div class="field"><label for="admin-members-sort">정렬</label><select class="select" id="admin-members-sort"
+                    name="admin-members-sort">
+                    <option {% if sort == '오름차순' %}selected{% endif %}>오름차순</option>
+                    <option {% if sort == '내림차순' %}selected{% endif %}>내림차순</option>
+                </select></div>
+            <button type="button" class="button button--primary" data-action="search">검색</button>
+            <button type="button" class="button " data-action="reset-filter">검색 조건 초기화</button>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <caption class="visually-hidden">아이디 · 닉네임 · 상태 · 관리 목록 예시</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">아이디</th>
+                        <th scope="col">닉네임</th>
+                        <th scope="col">상태</th>
+                        <th scope="col">관리</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user['user_id'] }}</td>
+                        <td>{{ user['user_nickname'] }}</td>
+                        <td>
+                            {% if user['user_status'] == 'ACTIVE' %}
+                            <span class="status ">정상</span>
+                            {% elif user['user_status'] == 'SUSPENDED' %}
+                            <span class="status status--warning">이용 제한</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a class="button button--small" href="/admin/members/detail?user_code={{ user['user_code'] }}">회원 상세 보기</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center;">
+                            조회된 회원이 없습니다.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <nav class="pagination" aria-label="목록 페이지">
+            {% if membersPage > 1 %}
+                <a href="/admin/members?membersPage={{ membersPage - 1 }}&query={{ query | urlencode }}&status={{ status | urlencode }}&sort={{ sort | urlencode }}">
+                    <button type="button">이전</button>
+                </a>
+            {% else %}
+                <button type="button" disabled>이전</button>
+            {% endif %}
+
+            {% for i in range(1, members_total_page + 1) %}
+                <a href="/admin/members?membersPage={{ i }}&query={{ query | urlencode }}&status={{ status | urlencode }}&sort={{ sort | urlencode }}">
+                    <button type="button" {% if i == membersPage %} aria-current="page"{% endif %}>{{ i }}</button>
+                </a>
+            {% endfor %}
+
+            {% if membersPage < members_total_page %}
+                <a href="/admin/members?membersPage={{ membersPage + 1 }}&query={{ query | urlencode }}&status={{ status | urlencode }}&sort={{ sort | urlencode }}">
+                    <button type="button">다음</button>
+                </a>
+            {% else %}
+                <button type="button" disabled>다음</button>
+            {% endif %}
+        </nav>
+    </div>
+</div>
+<!-- 관리자 · 회원 관리 화면 종료: 저장·삭제·인증·검색 처리 등은 팀에서 연결 -->
+{% endblock %}
+
+{% block js %}
+<script src="/js/admin/members/list.js" defer></script>
+{% endblock %}

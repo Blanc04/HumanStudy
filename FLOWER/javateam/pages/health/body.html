@@ -1,0 +1,131 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>신체정보 | JAVA 건강관리</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/health.css">
+<script src="/assets/js/health_body.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">건강관리</p>
+        <h1>신체정보</h1>
+        <p class="muted">내 건강정보와 운동·식단 계획을 확인하세요.</p>
+    </div>
+</div>
+<div class="health-layout">
+    <div class="health-primary">
+        <nav class="health-tabs" aria-label="건강관리 메뉴">
+            <a href="/health/overview" class="" >전체보기</a>
+            <a href="/health/body" class="is-active" aria-current=page>신체정보</a>
+            <a href="/health/exercise" class="" >운동 추천</a>
+            <a href="/health/meal" class="" >식단 추천</a>
+            <a href="/health/analysis" class="" >건강 분석(RAG)</a>
+        </nav>
+        <section class="hero">
+            <div>
+                <span class="hero-label">나의 건강관리</span>
+                <h2>나를 아는 것부터 시작해요</h2>
+                <p>선택한 정보만 기록하고 언제든 다시 수정할 수 있어요.</p>
+            </div>
+        </section>
+        <section class="card panel">
+            <div class="panel-header"><div><h2>등록된 기초 건강정보</h2><p class="muted">추천에 사용하는 기본 정보입니다. 실제 측정 내역과 별도로 관리합니다.</p></div>
+                <button class="button-secondary" type="button" data-modal-open="health-profile-modal">정보 입력·수정</button></div>
+            <div class="grid-3">
+                <div class="metric"><span>신장</span><strong>{{result_basic.get('info_height') if result_basic.get('info_height') != none else '미등록'}}</strong><small>cm</small></div>
+                <div class="metric"><span>체중</span><strong>{{result_basic.get('info_weight') if result_basic.get('info_weight') != none else '미등록'}}</strong><small>kg</small></div>
+                <div class="metric"><span>체지방률</span><strong>{{result_basic.get('info_bfp') if result_basic.get('info_bfp') != none else '미등록'}}</strong><small>%</small></div>
+                <div class="metric"><span>골격근량</span><strong>{{result_basic.get('info_smm') if result_basic.get('info_smm') != none else '미등록'}}</strong><small>kg</small></div>
+                <div class="metric"><span>BMI</span><strong>{{bmi if bmi != none else '미등록'}}</strong><small>등록된 기초 신장·체중 기준</small></div>
+                <div class="metric"><span>평소 활동량</span><strong>{{result_basic.get('info_activity') or '미등록'}}</strong></div>
+            </div>
+            <dl class="health-profile-details">
+                <div><dt>운동 경험</dt><dd>{% if result_basic.get('info_exercise_exp') == 'Y' %}경험 있음{% elif result_basic.get('info_exercise_exp') == 'N' %}경험 없음{% else %}미등록{% endif %} · {{result_basic.get('info_exercise_years') if result_basic.get('info_exercise_years') != none else '-'}}년</dd></div>
+                <div><dt>하루 운동 가능 시간</dt><dd>{{result_basic.get('info_exercise_avail_time') if result_basic.get('info_exercise_avail_time') != none else '-'}}분</dd></div>
+                <div><dt>선호 시간대</dt><dd>{% if result_basic.get('info_exercise_prefer') == 1 %}상관없음{% elif result_basic.get('info_exercise_prefer') == 2 %}아침{% elif result_basic.get('info_exercise_prefer') == 3 %}점심{% elif result_basic.get('info_exercise_prefer') == 4 %}저녁{% else %}미등록{% endif %}</dd></div>
+                <div><dt>운동 방향</dt><dd>{{result_basic.get('info_exercise_goal') or '미등록'}}</dd></div>
+                <div><dt>식사 방향</dt><dd>{{result_basic.get('info_food_goal') or '미등록'}}</dd></div>
+                <div><dt>가능 요일</dt><dd>{% for item in days %}{% if item['exercise_day_code'] in selected_days %}<span class="health-choice-tag">{{item['exercise_day_name'] or '미기재'}}</span>{% endif %}{% endfor %}{% if not selected_days %}미등록{% endif %}</dd></div>
+                <div><dt>보유 기구</dt><dd>{% for item in equipment %}{% if item['exercise_equip_code'] in selected_equipment %}<span class="health-choice-tag">{{item['exercise_equip_name'] or '미기재'}}</span>{% endif %}{% endfor %}{% if not selected_equipment %}미등록{% endif %}</dd></div>
+                <div><dt>운동 장소</dt><dd>{% for item in places %}{% if item['exercise_place_code'] in selected_places %}<span class="health-choice-tag">{{item['exercise_place_name'] or '미기재'}}</span>{% endif %}{% endfor %}{% if not selected_places %}미등록{% endif %}</dd></div>
+            </dl>
+        </section>
+        <section class="card panel"><div class="panel-header"><h2>실제 측정 기록 관리</h2></div>
+            <p>기초정보 저장은 추천 기준과 변경 이력을 갱신합니다. 날짜별 측정 기록은 건강 기록에서 추가·수정해주세요.</p>
+            <a class="ui-button ui-button-ghost" href="/mypage/health/records">건강 기록 관리 →</a></section>
+        <div class="modal" id="health-profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" aria-hidden="true">
+            <div class="modal-backdrop" data-health-profile-close></div>
+            <div class="modal-dialog health-profile-dialog">
+                <h2 id="profile-modal-title">기초 건강정보 입력·수정</h2>
+                <p>모르는 항목은 비워두세요. 운동·식단 목표의 횟수와 열량은 마이페이지에서 설정합니다.</p>
+                <form id="health-profile-form" action="/health/body/save" method="post">
+                    <div class="form-grid">
+                        <div class="field"><label for="info_height">신장 (cm)</label><input id="info_height" name="info_height" type="number" step="0.01" min="0" value="{{result_basic.get('info_height') if result_basic.get('info_height') != none else ''}}"></div>
+                        <div class="field"><label for="info_weight">체중 (kg)</label><input id="info_weight" name="info_weight" type="number" step="0.01" min="0" value="{{result_basic.get('info_weight') if result_basic.get('info_weight') != none else ''}}"></div>
+                        <div class="field"><label for="info_bfp">체지방률 (%)</label><input id="info_bfp" name="info_bfp" type="number" step="0.01" min="0" value="{{result_basic.get('info_bfp') if result_basic.get('info_bfp') != none else ''}}"></div>
+                        <div class="field"><label for="info_smm">골격근량 (kg)</label><input id="info_smm" name="info_smm" type="number" step="0.01" min="0" value="{{result_basic.get('info_smm') if result_basic.get('info_smm') != none else ''}}"></div>
+                        <div class="field"><label for="info_exercise_exp">운동 경험</label><select id="info_exercise_exp" name="info_exercise_exp"><option value="">선택 안 함</option><option value="Y" {% if result_basic.get('info_exercise_exp') == 'Y' %}selected{% endif %}>경험 있음</option><option value="N" {% if result_basic.get('info_exercise_exp') == 'N' %}selected{% endif %}>경험 없음</option></select></div>
+                        <div class="field"><label for="info_exercise_years">운동 경험 (년)</label><input id="info_exercise_years" name="info_exercise_years" type="number" min="0" max="255" step="1" value="{{result_basic.get('info_exercise_years') if result_basic.get('info_exercise_years') != none else ''}}"></div>
+                        <div class="field"><label for="info_exercise_avail_time">하루 운동 가능 시간 (분)</label><input id="info_exercise_avail_time" name="info_exercise_avail_time" type="number" min="0" max="1440" step="1" value="{{result_basic.get('info_exercise_avail_time') if result_basic.get('info_exercise_avail_time') != none else ''}}"></div>
+                        <div class="field"><label for="info_exercise_prefer">선호 시간대</label><select id="info_exercise_prefer" name="info_exercise_prefer"><option value="">선택 안 함</option>
+<option value="1" {% if result_basic.get('info_exercise_prefer') == 1 %}selected{% endif %}>상관없음</option>
+<option value="2" {% if result_basic.get('info_exercise_prefer') == 2 %}selected{% endif %}>아침</option>
+<option value="3" {% if result_basic.get('info_exercise_prefer') == 3 %}selected{% endif %}>점심</option>
+<option value="4" {% if result_basic.get('info_exercise_prefer') == 4 %}selected{% endif %}>저녁</option>
+                        </select></div>
+                        <div class="field"><label for="info_activity">평소 활동량</label><input id="info_activity" name="info_activity" maxlength="100" value="{{result_basic.get('info_activity') or ''}}"></div>
+                        <div class="field"><label for="info_exercise_goal">운동 방향</label><input id="info_exercise_goal" name="info_exercise_goal" maxlength="255" value="{{result_basic.get('info_exercise_goal') or ''}}"></div>
+                        <div class="field"><label for="info_food_goal">식사 방향</label><input id="info_food_goal" name="info_food_goal" maxlength="255" value="{{result_basic.get('info_food_goal') or ''}}"></div>
+                    </div>
+                    <fieldset class="health-profile-choices"><legend>가능 요일</legend><div>
+                        {% for item in days %}<label><input type="checkbox" name="exercise_day_code" value="{{item['exercise_day_code']}}" {% if item['exercise_day_code'] in selected_days %}checked{% endif %}> {{item['exercise_day_name'] or '미기재'}}</label>{% endfor %}
+                    </div></fieldset>
+                    <fieldset class="health-profile-choices"><legend>보유 기구</legend><div>
+                        {% for item in equipment %}<label><input type="checkbox" name="exercise_equip_code" value="{{item['exercise_equip_code']}}" {% if item['exercise_equip_code'] in selected_equipment %}checked{% endif %}> {{item['exercise_equip_name'] or '미기재'}}</label>{% endfor %}
+                    </div></fieldset>
+                    <fieldset class="health-profile-choices"><legend>운동 장소</legend><div>
+                        {% for item in places %}<label><input type="checkbox" name="exercise_place_code" value="{{item['exercise_place_code']}}" {% if item['exercise_place_code'] in selected_places %}checked{% endif %}> {{item['exercise_place_name'] or '미기재'}}</label>{% endfor %}
+                    </div></fieldset>
+                    <p id="health-profile-error" role="alert" hidden></p>
+                    <div class="modal-actions"><button class="button-secondary" type="button" data-health-profile-close>취소</button><button id="health-profile-submit" class="button-primary" type="submit">변경 저장</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <aside class="side-stack" aria-label="현재 건강 상태 요약">
+        <section class="card side-card">
+            <h3>최근 건강 분석</h3>
+            {% if latest_analysis %}
+            <p class="muted">{{latest_analysis['rag_created_at'].strftime('%Y.%m.%d %H:%M')}}</p>
+            <p>{{latest_analysis['rag_question']}}</p>
+            <a href="/health/analysis?rag_code={{latest_analysis['rag_code']}}">분석 보기 →</a>
+            {% else %}<p class="muted">아직 저장된 분석이 없습니다.</p><a href="/health/analysis">질문하기 →</a>{% endif %}
+        </section>
+        <section class="card side-card">
+            <h3>현재 나의 목표</h3>
+            {% if result_goal and result_goal['exercise_goal_weekly_count'] != none %}
+            <p>운동 주 {{result_goal['exercise_goal_weekly_count']}}회 · 회당 {{result_goal['exercise_goal_minutes']}}분</p>
+            {% else %}<p class="muted">운동 목표 미설정</p>{% endif %}
+            {% if result_goal and result_goal['meal_goal_kcal'] != none %}
+            <p>식사 하루 {{'{:,.0f}'.format(result_goal['meal_goal_kcal'])}} kcal</p>
+            {% else %}<p class="muted">식단 목표 미설정</p>{% endif %}
+            <a href="/mypage/account">목표 관리 →</a>
+        </section>
+        <section class="card side-card">
+            <h3>최근 실제 측정 기록</h3>
+            {% if result_health %}
+            <p class="muted">{{result_health['health_occurred_at'].strftime('%Y.%m.%d %H:%M')}}</p>
+            <p>신장 {{result_health['health_record_height'] if result_health['health_record_height'] != none else '-'}} cm<br>
+                체중 {{result_health['health_record_weight'] if result_health['health_record_weight'] != none else '-'}} kg</p>
+            {% else %}<p class="muted">아직 건강 기록이 없습니다.</p>{% endif %}
+            <a href="/mypage/health/records">기록 보기 →</a>
+        </section>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,436 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>운동 기록 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/mypage.css">
+<link rel="stylesheet" href="/css/activity-plans.css">
+<script src="/assets/js/mypage_exercise.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <p class="eyebrow">MYPAGE</p>
+    <h1>운동 기록</h1>
+    <p>나의 기록과 기간별 변화를 확인하세요.</p>
+</div>
+<nav class="ui-tabs" aria-label="페이지 메뉴">
+    <a href="/mypage/account" class="" >회원정보·목표</a>
+    <a href="/mypage/health/records" class="" >건강 기록</a>
+    <a href="/mypage/exercise/records" class="is-active" aria-current=page>운동 기록</a>
+    <a href="/mypage/meal/records" class="" >식단 기록</a>
+</nav>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>운동 기록 요약</h2>
+        <p>최근 기록과 목표가 들어왔을 때의 예시입니다.</p>
+    </div>
+    <div class="ui-sample-stats">
+        <div class="ui-sample-stat">
+            <span>주간 목표</span>
+
+            {% if result_goal.get('exercise_goal_weekly_count') %}
+            <strong>{{ result_goal['exercise_goal_weekly_count'] }}회</strong>
+            <small>회당 {{ result_goal['exercise_goal_minutes'] }}분</small>
+            {% else %}
+            <strong>미설정</strong>
+            <small>운동목표를 설정해주세요.</small>
+            {% endif %}
+        </div>
+
+        <div class="ui-sample-stat">
+            <span>이번 주 완료</span>
+            <strong>{{ weekly_done }}회</strong>
+            <small>월요일부터 일요일 기준</small>
+        </div>
+
+        <div class="ui-sample-stat">
+            <span>달성률</span>
+
+            {% if achievement != none %}
+            <strong>{{ achievement }}%</strong>
+            {% else %}
+            <strong>-</strong>
+            {% endif %}
+
+            <small>완료한 운동 횟수 기준</small>
+        </div>
+    </div>
+    <div class="ui-account-actions">
+        <button type="button"
+            class="ui-button ui-button-primary"
+            data-modal-open="exercise-goal">
+            운동목표 설정
+        </button>
+    </div>
+</section>
+<section class="ui-panel" id="exercise-plans">
+    <div class="ui-panel-title">
+        <div>
+            <h2>나의 운동계획</h2>
+            <p>계획을 확인하고 운동을 마친 뒤 수행 기록을 남겨주세요.</p>
+        </div>
+    </div>
+
+    <div class="exercise-plan-toolbar">
+        <p class="ui-caption">
+            조회된 계획 {{plan_count}}건
+        </p>
+
+        <form action="/mypage/exercise/records#exercise-plans"
+              method="get">
+
+            <input type="hidden" name="page" value="{{page}}">
+            <input type="hidden" name="period" value="{{period}}">
+            <input type="hidden" name="plan_page" value="1">
+
+            <label for="exercise-plan-status">계획 상태</label>
+
+            <select id="exercise-plan-status" name="plan_status">
+                <option value="pending"
+                        {% if plan_status == 'pending' %}selected{% endif %}>
+                    미수행
+                </option>
+                <option value="done"
+                        {% if plan_status == 'done' %}selected{% endif %}>
+                    수행 완료
+                </option>
+                <option value="all"
+                        {% if plan_status == 'all' %}selected{% endif %}>
+                    전체
+                </option>
+            </select>
+
+            <button type="submit"
+                    class="ui-button ui-button-ghost">
+                조회
+            </button>
+        </form>
+    </div>
+
+    <div class="exercise-plan-list">
+        {% for plan in exercise_plans %}
+        <article class="exercise-plan-row">
+            <div class="exercise-plan-main">
+                <div class="exercise-plan-heading">
+                    <time datetime="{{plan['planned_date']}}">
+                        {{plan['planned_date'].strftime('%Y.%m.%d')}}
+                    </time>
+
+                    <h3>{{plan['plan_title']}}</h3>
+
+                    <span class="exercise-plan-minutes">
+                        {{plan['planned_minutes']}}분
+                    </span>
+                </div>
+
+                <p class="exercise-plan-state">
+                    {% if plan['linked_record_code'] == none %}
+                    미수행
+                    {% else %}
+                    수행 완료
+                    {% endif %}
+                </p>
+
+                <details class="exercise-plan-detail">
+                    <summary>상세보기</summary>
+
+                    <div class="exercise-plan-detail-content">
+                        <dl>
+                            <div>
+                                <dt>운동 분류</dt>
+                                <dd>{{plan['exercise_type'] or '미기재'}}</dd>
+                            </div>
+
+                            <div>
+                                <dt>사용 기구</dt>
+                                <dd>{{plan['equipment'] or '미기재'}}</dd>
+                            </div>
+                        </dl>
+
+                        <p>{{plan['plan_content']}}</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="exercise-plan-actions">
+                {% if plan['linked_record_code'] == none %}
+                <button type="button"
+                        class="ui-button ui-button-primary"
+                        data-exercise-plan-record
+                        data-plan-code="{{plan['exercise_plan_code']}}">
+                    수행 기록하기
+                </button>
+                {% else %}
+                <button type="button"
+                        class="ui-button ui-button-ghost"
+                        data-modal-open="record-add"
+                        data-record-code="{{plan['linked_record_code']}}">
+                    기록 수정
+                </button>
+                {% endif %}
+            </div>
+        </article>
+        {% else %}
+        <div class="activity-plan-empty">
+            <p>선택한 상태의 운동계획이 없습니다.</p>
+
+            <a href="/health/exercise" class="ui-text-link">
+                운동 추천 보러 가기 →
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if plan_count > 0 %}
+    <nav class="ui-pagination"
+         aria-label="운동계획 페이지 선택">
+
+        {% if plan_page > 1 %}
+        <a class="ui-page-control"
+           href="?page={{page}}&amp;period={{period}}&amp;plan_status={{plan_status}}&amp;plan_page={{plan_page - 1}}#exercise-plans">
+            이전
+        </a>
+        {% else %}
+        <span class="ui-page-control is-disabled"
+              aria-disabled="true">
+            이전
+        </span>
+        {% endif %}
+
+        <span class="exercise-plan-page-info">
+            {{plan_page}} / {{plan_total_page}}
+        </span>
+
+        {% if plan_page < plan_total_page %}
+        <a class="ui-page-control"
+           href="?page={{page}}&amp;period={{period}}&amp;plan_status={{plan_status}}&amp;plan_page={{plan_page + 1}}#exercise-plans">
+            다음
+        </a>
+        {% else %}
+        <span class="ui-page-control is-disabled"
+              aria-disabled="true">
+            다음
+        </span>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>운동 기록 내역</h2>
+    </div>
+    <div class="ui-toolbar">
+        <form method="get" action="/mypage/exercise/records">
+            <input type="hidden" name="plan_page" value="{{plan_page}}">
+            <input type="hidden" name="plan_status" value="{{plan_status}}">
+            <label for="exercise-record-period">조회 기간</label>
+            <select id="exercise-record-period" name="period">
+                <option value="1" {% if period|default('1')|string == '1' %}selected{% endif %}>최근 1개월</option>
+                <option value="3" {% if period|default('1')|string == '3' %}selected{% endif %}>최근 3개월</option>
+                <option value="all" {% if period|default('1')|string == 'all' %}selected{% endif %}>전체</option>
+            </select>
+            <button type="submit" class="ui-button ui-button-ghost">조회</button>
+        </form>
+        <button type="button" class="ui-button ui-button-ghost" data-modal-open="record-add">기록 추가</button>
+    </div>
+    <div class="ui-table-scroll">
+        <table class="ui-table record-history-table">
+            <thead>
+                <tr>
+                    <th scope="col">운동 일시</th>
+                    <th scope="col">운동 종류</th>
+                    <th scope="col">운동 시간 (분)</th>
+                    <th scope="col">사용 기구</th>
+                    <th scope="col">운동 내용</th>
+                    <th scope="col">상태</th>
+                    <th scope="col">관리</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in result_exercise_records|default([]) %}
+                <tr>
+                    <td>{{ record['exercise_occurred_at'].strftime('%Y.%m.%d %H:%M') if record['exercise_occurred_at'] else '-' }}</td>
+                    <td>{{ record['exercise_record_type'] if record['exercise_record_type'] != none and record['exercise_record_type'] != '' else '-' }}</td>
+                    <td>{{ record['exercise_record_time'] if record['exercise_record_time'] != none and record['exercise_record_time'] != '' else '-' }}</td>
+                    <td>{{ record['exercise_record_equip'] if record['exercise_record_equip'] != none and record['exercise_record_equip'] != '' else '-' }}</td>
+                    <td>{{ record['exercise_record_content'] if record['exercise_record_content'] != none and record['exercise_record_content'] != '' else '-' }}</td>
+                    <td>{{ record['exercise_record_status'] if record['exercise_record_status'] != none and record['exercise_record_status'] != '' else '-' }}</td>
+                    <td><button type="button" class="ui-table-link" data-modal-open="record-add" data-record-code="{{ record['exercise_record_code'] }}">수정</button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">선택한 기간에 등록된 운동 기록이 없습니다.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<nav class="ui-pagination" aria-label="페이지 선택">
+    {% if page > 1 %}
+    <a class="ui-page-control"
+       href="?page={{page - 1}}&amp;period={{period}}&amp;plan_page={{plan_page}}&amp;plan_status={{plan_status}}">
+        이전
+    </a>
+    {% else %}
+    <span class="ui-page-control is-disabled"
+          aria-disabled="true">
+        이전
+    </span>
+    {% endif %}
+
+    {% for i in range(1, total_page + 1) %}
+    <a class="ui-page-number{% if i == page %} is-active{% endif %}"
+       href="?page={{i}}&amp;period={{period}}&amp;plan_page={{plan_page}}&amp;plan_status={{plan_status}}"
+       {% if i == page %}aria-current="page"{% endif %}>
+        {{i}}
+    </a>
+    {% endfor %}
+
+    {% if page < total_page %}
+    <a class="ui-page-control"
+       href="?page={{page + 1}}&amp;period={{period}}&amp;plan_page={{plan_page}}&amp;plan_status={{plan_status}}">
+        다음
+    </a>
+    {% else %}
+    <span class="ui-page-control is-disabled"
+          aria-disabled="true">
+        다음
+    </span>
+    {% endif %}
+</nav>
+<!-- 운동목표 설정 -->
+<div class="ui-modal" id="exercise-goal"
+    role="dialog" aria-modal="true"
+    aria-labelledby="exercise-goal-title" aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-record-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="exercise-goal-title">운동목표 설정</h2>
+            <button type="button" class="ui-icon-button"
+                aria-label="운동목표 설정 닫기" data-record-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>일주일 동안 실천할 운동 횟수와 회당 시간을 설정하세요.</p>
+
+        <form id="exercise-goal-form"
+            action="/mypage/goals/exercise" method="post">
+
+            <div class="ui-field">
+                <label for="exercise-goal-weekly-count">
+                    주간 목표 운동 횟수
+                </label>
+                <input type="number" id="exercise-goal-weekly-count"
+                    name="exercise_goal_weekly_count"
+                    min="1" step="1" placeholder="예: 3" required>
+            </div>
+
+            <div class="ui-field">
+                <label for="exercise-goal-minutes">
+                    회당 목표 운동 시간 (분)
+                </label>
+                <input type="number" id="exercise-goal-minutes"
+                    name="exercise_goal_minutes"
+                    min="1" step="1" placeholder="예: 40" required>
+            </div>
+
+            <p class="support-modal-help">
+                운동 완료 횟수를 기준으로 주간 달성률을 표시합니다.
+            </p>
+
+            <p id="exercise-goal-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button" class="ui-button ui-button-ghost"
+                    data-record-modal-close>취소</button>
+                <button type="submit" class="ui-button ui-button-primary">
+                    목표 저장
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- 운동 기록 추가·수정 -->
+<div class="ui-modal" id="record-add"
+    role="dialog" aria-modal="true"
+    aria-labelledby="exercise-record-title" aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-record-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="exercise-record-title">운동 기록</h2>
+            <button type="button" class="ui-icon-button"
+                aria-label="운동 기록 닫기" data-record-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>실제로 수행한 운동과 시간을 기록하세요.</p>
+
+        <form id="exercise-record-form"
+            action="/mypage/exercise/records/save" method="post">
+
+            <input type="hidden" id="exercise-record-code"
+                name="exercise_record_code">
+
+            <input type="hidden" id="exercise-record-plan-code"
+                name="exercise_plan_code">
+
+            <div class="ui-field">
+                <label for="exercise-record-occurred">운동 일시</label>
+                <input type="datetime-local" id="exercise-record-occurred"
+                    name="exercise_occurred_at" step="1" required>
+            </div>
+
+            <div class="ui-field">
+                <label for="exercise-record-type">운동 유형</label>
+                <input type="text" id="exercise-record-type"
+                    name="exercise_record_type" maxlength="100"
+                    placeholder="예: 유산소, 근력, 스트레칭" required>
+            </div>
+
+            <div class="ui-field">
+                <label for="exercise-record-content">운동 내용</label>
+                <textarea id="exercise-record-content"
+                    name="exercise_record_content" rows="3"
+                    placeholder="예: 빠르게 걷기, 스쿼트" required></textarea>
+            </div>
+
+            <div class="ui-field">
+                <label for="exercise-record-time">실제 운동 시간 (분)</label>
+                <input type="number" id="exercise-record-time"
+                    name="exercise_record_time" min="1" step="1" required>
+            </div>
+
+            <div class="ui-field">
+                <label for="exercise-record-equip">사용 기구</label>
+                <input type="text" id="exercise-record-equip"
+                    name="exercise_record_equip" maxlength="255"
+                    placeholder="예: 덤벨, 매트 / 없으면 비워 주세요.">
+            </div>
+
+            <p class="support-modal-help">
+                이 화면은 수행한 운동을 기록하는 곳입니다.
+                주간 목표는 운동목표 설정에서 변경할 수 있습니다.
+            </p>
+
+            <p id="exercise-record-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button" class="ui-button ui-button-ghost"
+                    data-record-modal-close>취소</button>
+                <button type="submit" class="ui-button ui-button-primary">
+                    기록 저장
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

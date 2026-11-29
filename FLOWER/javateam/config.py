@@ -1,0 +1,23 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+ELASTIC_ENDPOINT = os.getenv('ELASTIC_ENDPOINT')
+ELASTIC_API_KEY = os.getenv('ELASTIC_API_KEY')
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+
+MARIADB_HOST = os.getenv('MARIADB_HOST')
+MARIADB_PORT = os.getenv('MARIADB_PORT')
+MARIADB_USER = os.getenv('MARIADB_USER')
+MARIADB_PASSWORD = os.getenv('MARIADB_PASSWORD')
+MARIADB_DATABASE = os.getenv('MARIADB_DATABASE')
+
+GMAIL_ID = os.getenv('GMAIL_ID')
+GMAIL_PW = os.getenv('GMAIL_PW')
+
+TEAM_SECRET_KEY = os.getenv('TEAM_SECRET_KEY')
+
+OCTOMO_API_KEY = os.getenv('OCTOMO_API_KEY')
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
+

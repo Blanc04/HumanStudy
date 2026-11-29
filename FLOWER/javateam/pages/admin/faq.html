@@ -1,0 +1,316 @@
+{% extends 'pages/admin-layout.html' %}
+
+{% block page_title %}
+<title>FAQ 관리 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/admin.css">
+<script src="/assets/js/admin_faq.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <p class="eyebrow">ADMIN</p>
+    <h1>FAQ 관리</h1>
+    <p>자주 묻는 질문을 등록하고 관리하세요.</p>
+</div>
+<nav class="ui-tabs" aria-label="페이지 메뉴">
+    <a href="/admin/support" class="" >문의·건의 관리</a>
+    <a href="/admin/faq" class="is-active" aria-current=page>FAQ 관리</a>
+</nav>
+<section class="ui-panel ">
+    <div class="ui-panel-title admin-support-panel-heading">
+        <h2>FAQ 목록</h2>
+
+        <button type="button"
+            class="ui-button ui-button-primary"
+            data-modal-open="faq-create">
+            FAQ 등록
+        </button>
+    </div>
+    <div class="ui-toolbar">
+        <form action="/admin/faq"
+            method="get"
+            role="search"
+            data-form="admin-faq-search">
+
+            <input type="hidden" name="page" value="1">
+
+            <label for="faq-publish-status">게시 여부</label>
+            <select id="faq-publish-status" name="published">
+                <option value=""
+                    {% if published == none %}selected{% endif %}>
+                    전체
+                </option>
+                <option value="1"
+                    {% if published == 1 %}selected{% endif %}>
+                    게시 중
+                </option>
+                <option value="0"
+                    {% if published == 0 %}selected{% endif %}>
+                    숨김
+                </option>
+            </select>
+
+            <input type="search"
+                name="keyword"
+                value="{{ keyword or '' }}"
+                placeholder="FAQ 질문 또는 답변 검색"
+                aria-label="FAQ 검색">
+
+            <button type="submit">검색</button>
+        </form>
+    </div>
+    <div class="ui-table-scroll">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th>번호</th>
+                    <th>질문</th>
+                    <th>분류</th>
+                    <th>상태</th>
+                    <!-- <th>관리</th> -->
+                </tr>
+            </thead>
+            <tbody>
+                {% for faq in result_faqs %}
+                <tr>
+                    <td>{{ faq['faq_code'] }}</td>
+                    <td>
+                        <button type="button"
+                            class="ui-table-link"
+                            data-modal-open="faq-manage"
+                            data-faq-code="{{ faq['faq_code'] }}"
+                            data-faq-question="{{ faq['faq_question'] }}"
+                            data-faq-answer="{{ faq['faq_answer'] }}"
+                            data-faq-category="{{ faq['faq_category'] }}"
+                            data-faq-published="{{ faq['faq_is_published'] }}">
+                            {{ faq['faq_question'] }}
+                        </button>
+                    </td>
+                    <td>{{ faq['faq_category'] }}</td>
+                    {% if faq['faq_is_published'] == 1 %}
+                    <td>게시 중</td>
+                    {% else %}
+                    <td>숨김</td>
+                    {% endif %}
+                    <!-- <td><button type="button" class="ui-table-link" data-modal-open="faq-edit">수정</button></td> -->
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<nav class="ui-pagination" aria-label="FAQ 페이지 선택">
+    {% if page > 1 %}
+        <a class="ui-page-control"
+           href="/admin/faq?page={{ page - 1 }}{% if published != none %}&amp;published={{ published }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}">
+            이전
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            이전
+        </span>
+    {% endif %}
+
+    {% for i in range(1, total_page + 1) %}
+        <a class="ui-page-number{% if i == page %} is-active{% endif %}"
+           href="/admin/faq?page={{ i }}{% if published != none %}&amp;published={{ published }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}"
+           {% if i == page %}aria-current="page"{% endif %}>
+            {{ i }}
+        </a>
+    {% endfor %}
+
+    {% if page < total_page %}
+        <a class="ui-page-control"
+           href="/admin/faq?page={{ page + 1 }}{% if published != none %}&amp;published={{ published }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}">
+            다음
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            다음
+        </span>
+    {% endif %}
+</nav>
+<!-- FAQ 등록 -->
+<div class="ui-modal"
+    id="faq-create"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="faq-create-title"
+    aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-faq-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="faq-create-title">FAQ 등록</h2>
+            <button type="button"
+                class="ui-icon-button"
+                aria-label="FAQ 등록 닫기"
+                data-faq-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>회원들이 자주 묻는 질문과 답변을 등록하세요.</p>
+
+        <form id="faq-create-form"
+            action="/admin/faq/create"
+            method="post">
+
+            <div class="ui-field">
+                <label for="faq-create-category">분류</label>
+                <select id="faq-create-category"
+                    name="faq_category" required>
+                    <option value="회원가입">회원가입</option>
+                    <option value="건강정보">건강정보</option>
+                    <option value="운동">운동</option>
+                    <option value="식단">식단</option>
+                    <option value="기타" selected>기타</option>
+                </select>
+            </div>
+
+            <div class="ui-field">
+                <label for="faq-create-question">질문</label>
+                <input type="text"
+                    id="faq-create-question"
+                    name="faq_question"
+                    placeholder="질문을 입력해 주세요."
+                    required>
+            </div>
+
+            <div class="ui-field">
+                <label for="faq-create-answer">답변</label>
+                <textarea id="faq-create-answer"
+                    name="faq_answer"
+                    rows="6"
+                    placeholder="회원에게 안내할 답변을 입력해 주세요."
+                    required></textarea>
+            </div>
+
+            <div class="ui-field">
+                <label for="faq-create-published">게시 여부</label>
+                <select id="faq-create-published"
+                    name="faq_is_published" required>
+                    <option value="1" selected>게시 중</option>
+                    <option value="0">숨김</option>
+                </select>
+            </div>
+
+            <div class="ui-modal-actions">
+                <button type="button"
+                    class="ui-button ui-button-ghost"
+                    data-faq-close>
+                    취소
+                </button>
+                <button type="submit"
+                    class="ui-button ui-button-primary">
+                    FAQ 등록
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- FAQ 수정·삭제 -->
+<div class="ui-modal"
+    id="faq-manage"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="faq-manage-title"
+    aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-faq-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="faq-manage-title">FAQ 관리</h2>
+            <button type="button"
+                class="ui-icon-button"
+                aria-label="FAQ 관리 닫기"
+                data-faq-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>질문과 답변, 분류와 게시 여부를 수정할 수 있습니다.</p>
+
+        <form id="faq-manage-form"
+            action="/admin/faq/update"
+            method="post">
+
+            <input type="hidden"
+                id="faq-manage-code"
+                name="faq_code">
+
+            <div class="ui-field">
+                <label for="faq-manage-category">분류</label>
+                <select id="faq-manage-category"
+                    name="faq_category" required>
+                    <option value="회원가입">회원가입</option>
+                    <option value="건강정보">건강정보</option>
+                    <option value="운동">운동</option>
+                    <option value="식단">식단</option>
+                    <option value="기타">기타</option>
+                </select>
+            </div>
+
+            <div class="ui-field">
+                <label for="faq-manage-question">질문</label>
+                <input type="text"
+                    id="faq-manage-question"
+                    name="faq_question"
+                    required>
+            </div>
+
+            <div class="ui-field">
+                <label for="faq-manage-answer">답변</label>
+                <textarea id="faq-manage-answer"
+                    name="faq_answer"
+                    rows="6"
+                    required></textarea>
+            </div>
+
+            <div class="ui-field">
+                <label for="faq-manage-published">게시 여부</label>
+                <select id="faq-manage-published"
+                    name="faq_is_published" required>
+                    <option value="1">게시 중</option>
+                    <option value="0">숨김</option>
+                </select>
+            </div>
+
+            <p>삭제하면 해당 FAQ가 제거됩니다. 잠시 노출하지 않으려면 숨김을 선택하세요.</p>
+
+            <div class="ui-modal-actions">
+                <button type="submit"
+                    form="faq-delete-form"
+                    class="ui-button ui-button-ghost">
+                    삭제
+                </button>
+                <button type="button"
+                    class="ui-button ui-button-ghost"
+                    data-faq-close>
+                    닫기
+                </button>
+                <button type="submit"
+                    class="ui-button ui-button-primary">
+                    수정 저장
+                </button>
+            </div>
+        </form>
+
+        <!-- 삭제는 수정 폼과 별도로 전송 -->
+        <form id="faq-delete-form"
+            action="/admin/faq/delete"
+            method="post">
+            <input type="hidden"
+                id="faq-delete-code"
+                name="faq_code">
+        </form>
+    </div>
+</div>
+{% endblock %}

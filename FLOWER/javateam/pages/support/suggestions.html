@@ -1,0 +1,365 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>건의하기 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/support.css">
+<script src="/assets/js/support_suggestions.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <p class="eyebrow">SUPPORT</p>
+    <h1>건의하기</h1>
+    <p>의견을 남기고 답변 상태를 확인하세요.</p>
+</div>
+<nav class="ui-tabs" aria-label="페이지 메뉴">
+    <a href="/support/faq" class="" >자주 묻는 질문</a>
+    <a href="/support/inquiries" class="" >문의하기</a>
+    <a href="/support/suggestions" class="is-active" aria-current=page>건의하기</a>
+</nav>
+<div class="support-list-toolbar">
+    <form class="support-list-search"
+        action="/support/suggestions"
+        method="get"
+        role="search"
+        data-form="support-list-search">
+
+        <input type="hidden" name="page" value="1">
+
+        <div class="support-status-field">
+            <label for="support-list-status">답변 상태</label>
+            <select id="support-list-status" name="status">
+                <option value=""
+                    {% if status == none %}selected{% endif %}>
+                    전체
+                </option>
+                <option value="901"
+                    {% if status == 901 %}selected{% endif %}>
+                    답변 대기
+                </option>
+                <option value="902"
+                    {% if status == 902 %}selected{% endif %}>
+                    답변 완료
+                </option>
+            </select>
+        </div>
+
+        <input class="support-search-input"
+            type="search"
+            name="keyword"
+            value="{{ keyword or '' }}"
+            placeholder="건의 제목 또는 내용 검색"
+            aria-label="건의 제목 또는 내용 검색">
+
+        <button type="submit" class="ui-button ui-button-ghost">
+            검색
+        </button>
+
+        <div class="support-list-actions">
+            <label class="support-mine-choice">
+                <input type="checkbox"
+                    name="mine"
+                    value="1"
+                    {% if mine %}checked{% endif %}>
+                <span>내 글만 보기</span>
+            </label>
+
+            <!-- 기존 작성 버튼을 이 위치로 옮겨 주세요 -->
+            <button type="button" class="ui-button ui-button-primary" data-modal-open="support-write">건의하기 작성</button>
+        </div>
+    </form>
+</div>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>건의하기 목록</h2>
+    </div>
+    <div class="ui-table-scroll">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">제목</th>
+                    <th scope="col">작성자</th>
+                    <th scope="col">작성일</th>
+                    <th scope="col">상태</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for support in result_support %}
+            <tr>
+                <td>{{ support['support_code'] }}</td>
+
+                <td>
+                    {% if support['can_view'] %}
+                    <button type="button"
+                        class="ui-table-link"
+                        data-modal-open="support-detail"
+                        data-support-title="{{ support['support_title'] or '' }}"
+                        data-support-content="{{ support['support_content'] or '' }}"
+                        data-support-user="{% if can_view_full_names %}{{support['user_name'] or ''}}{% else %}{% if (support['user_name'] or '')|length > 2 %}{{(support['user_name'] or '')[:1]}}{{'*' * ((support['user_name'] or '')|length - 2)}}{{(support['user_name'] or '')[-1:]}}{% elif (support['user_name'] or '')|length == 2 %}{{(support['user_name'] or '')[:1]}}*{% else %}{{(support['user_name'] or '')}}{% endif %}{% endif %}"
+                        data-support-visibility="{{ support['visibility_name'] }}"
+                        data-support-status="{{ support['support_status_name'] }}"
+                        data-support-asked="{{ support['support_asked_at'] }}"
+                        data-support-answered="{{ support['support_answered_at'] or '' }}"
+                        data-support-answer="{{ support['support_answer'] or '' }}"
+                        data-support-code="{{ support['support_code'] }}">
+                        {% if support['visibility_name'] != '공개' %}
+                        <span aria-hidden="true">🔒</span>
+                        {% endif %}
+                        {{ support['support_title'] }}
+                    </button>
+                    {% else %}
+                    <button type="button"
+                        class="ui-table-link"
+                        data-modal-open="support-private"
+                        data-support-code="{{ support['support_code'] }}">
+                        <span aria-hidden="true">🔒</span> 비공개 건의입니다.
+                    </button>
+                    {% endif %}
+                </td>
+
+                <td>{% if can_view_full_names %}{{support['user_name'] or ''}}{% else %}{% if (support['user_name'] or '')|length > 2 %}{{(support['user_name'] or '')[:1]}}{{'*' * ((support['user_name'] or '')|length - 2)}}{{(support['user_name'] or '')[-1:]}}{% elif (support['user_name'] or '')|length == 2 %}{{(support['user_name'] or '')[:1]}}*{% else %}{{(support['user_name'] or '')}}{% endif %}{% endif %}</td>
+                <td>{{ support['support_asked_at'] }}</td>
+                <td>{{ support['support_status_name'] }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">조회된 건의가 없습니다.</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="ui-caption">화면 확인을 위한 예시입니다. 비공개 글은 서버에서 권한을 확인한 뒤 상세 내용을 표시합니다.</p>
+</section>
+<nav class="ui-pagination" aria-label="문의/건의 페이지 선택">
+    {% if page > 1 %}
+        <a class="ui-page-control"
+           href="/support/suggestions?page={{ page - 1 }}{% if status != none %}&amp;status={{ status }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}{% if mine %}&amp;mine=1{% endif %}">
+            이전
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            이전
+        </span>
+    {% endif %}
+
+    {% for i in range(1, total_page + 1) %}
+        <a class="ui-page-number{% if i == page %} is-active{% endif %}"
+           href="/support/suggestions?page={{ i }}{% if status != none %}&amp;status={{ status }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}{% if mine %}&amp;mine=1{% endif %}"
+           {% if i == page %}aria-current="page"{% endif %}>
+            {{ i }}
+        </a>
+    {% endfor %}
+
+    {% if page < total_page %}
+        <a class="ui-page-control"
+           href="/support/suggestions?page={{ page + 1 }}{% if status != none %}&amp;status={{ status }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}{% if mine %}&amp;mine=1{% endif %}">
+            다음
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            다음
+        </span>
+    {% endif %}
+</nav>
+<!-- 일반 사용자 문의·건의 상세 -->
+<div
+    class="ui-modal"
+    id="support-detail"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="support-detail-title"
+    aria-hidden="true"
+>
+    <div class="ui-modal-backdrop" data-modal-close></div>
+
+    <div class="ui-modal-box support-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="support-detail-title">문의·건의 상세</h2>
+            <button
+                type="button"
+                class="ui-icon-button"
+                aria-label="닫기"
+                data-modal-close
+            >
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <div class="support-modal-meta">
+            <div>
+                <span>작성자</span>
+                <strong id="support-detail-author">—</strong>
+            </div>
+            <div>
+                <span>작성일</span>
+                <strong id="support-detail-created">—</strong>
+            </div>
+            <div>
+                <span>공개 여부</span>
+                <strong id="support-detail-visibility">—</strong>
+            </div>
+            <div>
+                <span>처리 상태</span>
+                <strong id="support-detail-status">—</strong>
+            </div>
+            <div>
+                <span>답변일시</span>
+                <strong id="support-detail-answered">—</strong>
+            </div>
+        </div>
+
+        <section class="support-modal-section">
+            <h3 id="support-detail-subject">건의 제목</h3>
+            <div
+                class="support-message"
+                id="support-detail-content"
+            >건의 내용을 표시합니다.</div>
+        </section>
+
+        <section class="support-modal-section">
+            <h3>관리자 답변</h3>
+
+            <!-- 답변이 없을 때 표시 -->
+            <p class="support-answer-pending" id="support-detail-pending">
+                아직 답변이 등록되지 않았습니다.
+            </p>
+
+            <!-- 답변이 있을 때 hidden을 해제하고 위 안내를 숨기세요 -->
+            <div
+                class="support-message support-answer"
+                id="support-detail-reply"
+                hidden
+            ></div>
+        </section>
+
+        <div class="ui-modal-actions">
+            <button
+                type="button"
+                class="ui-button ui-button-ghost"
+                data-modal-close
+            >
+                닫기
+            </button>
+        </div>
+    </div>
+</div>
+<div class="ui-modal"
+    id="support-private"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="support-private-title"
+    aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-support-private-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="support-private-title">비공개 글 안내</h2>
+
+            <button type="button"
+                class="ui-icon-button"
+                aria-label="비공개 글 안내 닫기"
+                data-support-private-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>
+            이 글은 비공개로 작성되었습니다.<br>
+            작성자와 관리자만 내용을 확인할 수 있습니다.
+        </p>
+
+        <div class="ui-modal-actions">
+            <button type="button"
+                class="ui-button ui-button-primary"
+                data-support-private-close>
+                확인
+            </button>
+        </div>
+    </div>
+</div>
+<!-- 건의 작성 모달 -->
+<div class="ui-modal"
+    id="support-write"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="support-write-title"
+    aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-support-write-close></div>
+
+    <div class="ui-modal-box support-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="support-write-title">건의하기 작성</h2>
+
+            <button type="button"
+                class="ui-icon-button"
+                aria-label="건의 작성 닫기"
+                data-support-write-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>서비스 개선을 위한 의견을 남겨주세요. 답변은 건의 목록에서 확인할 수 있습니다.</p>
+
+        <form id="support-write-form"
+            action="/support/suggestions/create"
+            method="post">
+
+            <div class="ui-field">
+                <label for="support-write-title-input">제목</label>
+                <input type="text"
+                    id="support-write-title-input"
+                    name="support_title"
+                    placeholder="건의 제목을 입력해 주세요."
+                    required>
+            </div>
+
+            <div class="ui-field">
+                <label for="support-write-content">내용</label>
+                <textarea id="support-write-content"
+                    name="support_content"
+                    rows="7"
+                    placeholder="궁금한 내용을 자세히 작성해 주세요."
+                    required></textarea>
+            </div>
+
+            <div class="ui-field">
+                <label for="support-write-visibility">공개 여부</label>
+                <select id="support-write-visibility"
+                    name="visibility"
+                    aria-describedby="support-write-visibility-help"
+                    required>
+                    <option value="private" selected>비공개</option>
+                    <option value="public">공개</option>
+                </select>
+
+                <p class="support-modal-help"
+                    id="support-write-visibility-help">
+                    비공개 건의는 작성자와 관리자만 내용을 확인할 수 있습니다.
+                    개인정보가 포함된 건의는 비공개로 작성해 주세요.
+                </p>
+            </div>
+
+            <div class="ui-modal-actions">
+                <button type="button"
+                    class="ui-button ui-button-ghost"
+                    data-support-write-close>
+                    취소
+                </button>
+
+                <button type="submit"
+                    class="ui-button ui-button-primary">
+                    건의 등록
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

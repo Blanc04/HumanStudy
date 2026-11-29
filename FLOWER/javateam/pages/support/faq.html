@@ -1,0 +1,112 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>자주 묻는 질문 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/support.css">
+<script src="/assets/js/support_faq.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <p class="eyebrow">SUPPORT</p>
+    <h1>자주 묻는 질문</h1>
+    <p>이용에 필요한 답변을 찾아보세요.</p>
+</div>
+<nav class="ui-tabs" aria-label="페이지 메뉴">
+    <a href="/support/faq" class="is-active" aria-current=page>자주 묻는 질문</a>
+    <a href="/support/inquiries" class="" >문의하기</a>
+    <a href="/support/suggestions" class="" >건의하기</a>
+</nav>
+<div class="ui-toolbar">
+    <form action="/support/faq"
+        method="get"
+        role="search"
+        data-form="support-faq-search">
+
+        <input type="hidden" name="page" value="1">
+
+        <label for="support-faq-category">카테고리</label>
+        <select id="support-faq-category" name="category">
+            <option value=""
+                {% if not category %}selected{% endif %}>
+                전체
+            </option>
+
+            {% for item in ['회원가입', '건강정보', '운동', '식단', '기타'] %}
+            <option value="{{ item }}"
+                {% if category == item %}selected{% endif %}>
+                {{ item }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <input type="search"
+            name="keyword"
+            value="{{ keyword or '' }}"
+            placeholder="궁금한 내용을 검색하세요"
+            aria-label="FAQ 질문 또는 답변 검색">
+
+        <button type="submit">검색</button>
+    </form>
+</div>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>자주 묻는 질문</h2>
+    </div>
+    <div class="ui-accordion">
+        {% for faq in result_faqs %}
+        <details>
+            <summary>
+                <span class="faq-question-heading">
+                    <span class="faq-category-badge">
+                        {{ faq['faq_category'] }}
+                    </span>
+                    <span>{{ faq['faq_question'] }}</span>
+                </span>
+            </summary>
+
+            <div class="faq-answer-text">
+                {{ faq['faq_answer'] }}
+            </div>
+        </details>
+        {% else %}
+        <p role="status">조회된 FAQ가 없습니다.</p>
+        {% endfor %}
+    </div>
+</section>
+<nav class="ui-pagination" aria-label="FAQ 페이지 선택">
+    {% if page > 1 %}
+        <a class="ui-page-control"
+           href="/support/faq?page={{ page - 1 }}{% if category != none %}&amp;category={{ category | urlencode }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}">
+            이전
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            이전
+        </span>
+    {% endif %}
+
+    {% for i in range(1, total_page + 1) %}
+        <a class="ui-page-number{% if i == page %} is-active{% endif %}"
+           href="/support/faq?page={{ i }}{% if category != none %}&amp;category={{ category | urlencode }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}"
+           {% if i == page %}aria-current="page"{% endif %}>
+            {{ i }}
+        </a>
+    {% endfor %}
+
+    {% if page < total_page %}
+        <a class="ui-page-control"
+           href="/support/faq?page={{ page + 1 }}{% if category != none %}&amp;category={{ category | urlencode }}{% endif %}&amp;keyword={{ (keyword or '') | urlencode }}">
+            다음
+        </a>
+    {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            다음
+        </span>
+    {% endif %}
+</nav>
+{% endblock %}

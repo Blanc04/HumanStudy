@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>회원가입 3/4 · 회원정보 입력 | JAVA</title>
+    <link rel="stylesheet" href="/css/auth.css">
+    <link rel="stylesheet" href="/css/theme-dark.css">
+    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script src="/assets/js/signup-profile.js"></script>
+</head>
+
+<body>
+    <main class="ui-auth-shell signup-shell">
+        <a class="ui-auth-brand" href="/auth/login"><span>JAVA</span><small>나에게 맞는 건강한 하루</small></a>
+        <section class="signup-card" aria-labelledby="signup-title" data-signup-stepper data-current-step="3"
+            style="--signup-progress:66.6667%">
+            <div class="signup-card-heading">
+                <div>
+                    <p class="ui-kicker">JAVA WELLNESS</p>
+                    <h1 id="signup-title">회원가입</h1>
+                </div>
+                <span class="signup-step-count" data-step-count>STEP 3 / 4</span>
+            </div>
+            <nav aria-label="회원가입 진행 단계" class="signup-stepper">
+                <ol class="signup-step-cards">
+                    <li data-step-indicator="1" class="is-complete">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="7" y="2.5" width="10" height="19" rx="2" />
+                                <path d="M10 5h4M11.5 18.5h1" />
+                            </svg>
+                        </span>
+                        <small>STEP 1</small>
+                        <strong>실명인증</strong>
+                    </li>
+                    <li data-step-indicator="2" class="is-complete">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 3v17M4 7h16M7 7 4 15h6L7 7ZM17 7l-3 8h6l-3-8ZM8 20h8" />
+                            </svg>
+                        </span>
+                        <small>STEP 2</small>
+                        <strong>약관동의</strong>
+                    </li>
+                    <li data-step-indicator="3" class="is-current" aria-current="step">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="m4 20 4.4-1 10.8-10.8a2.4 2.4 0 0 0-3.4-3.4L5 15.6 4 20ZM14.8 5.8l3.4 3.4" />
+                            </svg>
+                        </span>
+                        <small>STEP 3</small>
+                        <strong>회원정보 입력</strong>
+                    </li>
+                    <li data-step-indicator="4">
+                        <span class="signup-step-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="9" cy="8" r="2.8" />
+                                <circle cx="17.4" cy="8.5" r="2.2" />
+                                <path
+                                    d="M2.5 20v-1.6A5.4 5.4 0 0 1 7.9 13h2.2a5.4 5.4 0 0 1 5.4 5.4V20H2.5ZM16 13.5h1.2a4.3 4.3 0 0 1 4.3 4.3V20H18" />
+                            </svg>
+                        </span>
+                        <small>STEP 4</small>
+                        <strong>가입완료</strong>
+                    </li>
+                </ol>
+                <div class="signup-progress" aria-hidden="true">
+                    <span class="signup-progress-fill" data-progress-fill></span>
+                    <span class="signup-progress-point is-complete" data-progress-point="1"></span>
+                    <span class="signup-progress-point is-complete" data-progress-point="2"></span>
+                    <span class="signup-progress-point is-current" data-progress-point="3"></span>
+                    <span class="signup-progress-point " data-progress-point="4"></span>
+                </div>
+            </nav>
+            <p class="signup-feedback" data-step-feedback role="status" aria-live="polite"></p>
+            {# 기존
+<form class="signup-form" id="signup-main-form" data-signup-form novalidate action="/auth/signup/profile/api" method="POST">
+#}
+<form class="signup-form" id="signup-main-form" data-signup-form action="/auth/signup/profile/api" method="POST">
+                    <!-- 추가: 가입 오류 안내 -->
+                    {% if signup_error %}<p role="alert" class="signup-feedback">{{ signup_error }}</p>{% endif %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token | default('', true) }}">
+                <section class="signup-panel is-current" data-step-panel="3" aria-labelledby="signup-step-3-title">
+                    <div class="signup-panel-heading">
+                        <span class="signup-panel-symbol" aria-hidden="true">03</span>
+                        <div>
+                            <h2 id="signup-step-3-title">회원정보 입력</h2>
+                            <p>계정 정보와 선택 건강정보를 입력해 주세요.</p>
+                        </div>
+                    </div>
+                    <div class="signup-field">
+                        <label for="signup-user_name">이름 <span>필수</span></label>
+                        <input id="signup-user_name" name="user_name" autocomplete="user_name" readonly value="{{request.session.get('name') or ''}}"
+                            required placeholder="본인 인증한 이름">
+                    </div>
+                    <div class="signup-field">
+                        <label for="signup-user_id">아이디 <span>필수</span></label>
+                        <input id="signup-user_id" name="user_id" autocomplete="user_id" required minlength="4"
+                            maxlength="20" pattern="[A-Za-z0-9_]{4,20}" placeholder="영문·숫자·밑줄 4~20자">
+                        <button type="button" class="signup-verify-button signup-field-action"
+                            data-action="check-user_id">중복확인</button>
+                    </div>
+                    <div class="signup-field">
+                        <label for="signup-email">이메일 <span>필수</span></label>
+                        <input id="signup-email" name="email" type="email" autocomplete="email" required
+                            placeholder="아이디 찾기에 사용할 이메일">
+                        <!-- <button type="button" class="signup-verify-button signup-field-action"
+                            data-action="verify-email">이메일 인증</button> -->
+                    </div>
+                    <!-- 회원가입 이메일 인증 모달
+                    <div class="ui-auth-modal" id="signup-email-code-modal" role="dialog" aria-modal="true"
+                        aria-labelledby="signup-email-code-modal-title"
+                        aria-describedby="signup-email-code-modal-description" aria-hidden="true">
+                        <div class="ui-auth-modal-backdrop" data-signup-email-close></div>
+
+                        <div class="ui-auth-modal-box">
+                            <div class="ui-auth-modal-heading">
+                                <h2 id="signup-email-code-modal-title">
+                                    이메일 인증
+                                </h2>
+                                <button type="button" class="ui-auth-modal-close" aria-label="닫기"
+                                    data-signup-email-close>×</button>
+                            </div>
+
+                            <p id="signup-email-code-modal-description">
+                                <strong data-signup-email-address></strong>
+                                주소로 받은 인증번호를 입력해 주세요.
+                            </p>
+
+                            <fieldset class="ui-code-fieldset">
+                                <legend>이메일 인증번호 6자리</legend>
+
+                                <div class="ui-code-boxes" data-signup-email-code>
+                                    <input id="signup-email-code-1" name="signup-email-code-1" type="text"
+                                        inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code"
+                                        aria-label="인증번호 1번째 자리" required>
+                                    <input id="signup-email-code-2" name="signup-email-code-2" type="text"
+                                        inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="인증번호 2번째 자리"
+                                        required>
+                                    <input id="signup-email-code-3" name="signup-email-code-3" type="text"
+                                        inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="인증번호 3번째 자리"
+                                        required>
+                                    <input id="signup-email-code-4" name="signup-email-code-4" type="text"
+                                        inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="인증번호 4번째 자리"
+                                        required>
+                                    <input id="signup-email-code-5" name="signup-email-code-5" type="text"
+                                        inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="인증번호 5번째 자리"
+                                        required>
+                                    <input id="signup-email-code-6" name="signup-email-code-6" type="text"
+                                        inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="인증번호 6번째 자리"
+                                        required>
+                                </div>
+                            </fieldset>
+
+                            <div class="ui-code-meta">
+                                <button type="button" data-action="resend-signup-email-code"
+                                    data-signup-email-resend>재인증</button>
+
+                                <span>
+                                    남은 시간
+                                    <time id="signup-email-countdown" data-countdown="signup-email"
+                                        data-signup-email-countdown>--:--</time>
+                                </span>
+
+                                <button type="button" data-action="extend-signup-email-code" data-signup-email-extend>시간
+                                    연장</button>
+                            </div>
+
+                            <p class="signup-feedback" id="signup-email-feedback" data-signup-email-feedback
+                                role="status" aria-live="polite"></p>
+
+                            <div class="ui-auth-modal-actions">
+                                <button type="button" class="ui-button ui-button-primary"
+                                    data-action="verify-signup-email-code" data-signup-email-confirm>다음</button>
+                            </div>
+                        </div>
+                    </div> -->
+                    <div class="signup-field">
+                        <label for="signup-password">비밀번호 <span>필수</span></label>
+                        <input id="signup-password" name="password" type="password" autocomplete="new-password" required
+                            minlength="8" maxlength="16" placeholder="8~16자">
+                    </div>
+                    <div class="signup-field">
+                        <label for="signup-password-confirm">비밀번호 확인 <span>필수</span></label>
+                        <input id="signup-password-confirm" name="password_confirm" type="password"
+                            autocomplete="new-password" required placeholder="비밀번호를 다시 입력해 주세요">
+                    </div>
+                    <div class="signup-optional-grid">
+                        <div class="signup-field">
+                            <label for="signup-birthdate">생년월일 <span>필수</span></label>
+                            <input id="signup-birthdate" name="birthdate" type="date" required>
+                        </div>
+                        <div class="signup-field">
+                            <label for="signup-gender">성별 <span>필수</span></label>
+                            <select id="signup-gender" name="gender" required>
+                                <option value="">선택해 주세요</option>
+                                <option value="female">여성</option>
+                                <option value="male">남성</option>
+                                <option value="other">기타/응답 안 함</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="signup-field">
+                        <label for="signup-profile-phone">휴대전화 <span>필수</span></label>
+                        <input id="signup-profile-phone" name="profile_phone" type="tel" readonly value="{{request.session.get('phone') or ''}}"
+                            required>
+                        <small>실명인증에서 확인한 번호가 자동으로 입력됩니다.</small>
+                    </div>
+                    <div class="signup-optional-grid">
+                        <div class="signup-field">
+                            <label for="signup-region">거주지역 <span>필수</span></label>
+                            <select id="signup-region" name="region" required>
+                                <option value="">시·도 선택</option>
+                                <option>서울</option>
+                                <option>부산</option>
+                                <option>대구</option>
+                                <option>인천</option>
+                                <option>광주</option>
+                                <option>대전</option>
+                                <option>울산</option>
+                                <option>세종</option>
+                                <option>경기</option>
+                                <option>강원</option>
+                                <option>충북</option>
+                                <option>충남</option>
+                                <option>전북</option>
+                                <option>전남</option>
+                                <option>경북</option>
+                                <option>경남</option>
+                                <option>제주</option>
+                            </select>
+                        </div>
+                        <div class="signup-field">
+                            <label for="signup-district">시·군·구 <span>필수</span></label>
+                            <input id="signup-district" name="district" required placeholder="시·군·구를 입력해 주세요">
+                        </div>
+                    </div>
+                    <div class="signup-field">
+                        <label for="signup-address">주소 <small>선택</small></label>
+                        <input id="signup-address" name="address" autocomplete="street-address"
+                            placeholder="상세 주소를 입력해 주세요">
+                        <button type="button" class="signup-verify-button signup-field-action"
+                            data-action="lookup-postcode">우편번호 찾기</button>
+                    </div>
+                    <button type="button" class="signup-verify-button" data-health-open>기초건강정보 입력하기
+                        <small>선택</small></button>
+                    <p class="signup-verified" data-health-status>입력하지 않아도 가입할 수 있습니다.</p>
+                </section>
+                <div class="signup-modal" data-health-modal role="dialog" aria-modal="true"
+                    aria-labelledby="signup-health-modal-title" aria-hidden="true">
+                    <div class="signup-modal-backdrop" data-signup-modal-close></div>
+                    <div class="signup-modal-box signup-health-box">
+                        <div class="signup-modal-heading">
+                            <h2 id="signup-health-modal-title">기초건강정보 입력</h2>
+                            <button type="button" aria-label="닫기" data-signup-modal-close>×</button>
+                        </div>
+                        <p>선택 정보입니다. 입력한 내용은 맞춤 추천에 활용됩니다.</p>
+                        <div class="signup-optional-grid">
+                            <div class="signup-field">
+                                <label for="signup-height">신장 (cm)</label>
+                                <input id="signup-height" name="height" form="signup-main-form" type="number" min="50"
+                                    max="250" step="0.1" placeholder="선택 입력">
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-weight">체중 (kg)</label>
+                                <input id="signup-weight" name="weight" form="signup-main-form" type="number" min="10"
+                                    max="500" step="0.1" placeholder="선택 입력">
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-body-fat">체지방률 (%)</label>
+                                <input id="signup-body-fat" name="body_fat" form="signup-main-form" type="number"
+                                    min="0" max="80" step="0.1" placeholder="선택 입력">
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-muscle">골격근량 (kg)</label>
+                                <input id="signup-muscle" name="muscle_mass" form="signup-main-form" type="number"
+                                    min="0" max="200" step="0.1" placeholder="선택 입력">
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-exercise-exp">운동 경험 여부</label>
+                                <select id="signup-exercise-exp" name="exercise_experience" form="signup-main-form">
+                                    <option value="">선택 안 함</option>
+                                    <option value="beginner">처음이에요</option>
+                                    <option value="experienced">경험자에요</option>
+                                </select>
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-exercise-years">운동 경력 (년)</label>
+                                <input id="signup-exercise-years" name="exercise_years" form="signup-main-form"
+                                    type="number" min="0" max="80" placeholder="경험자 선택 시 입력">
+                            </div>
+                            <!-- <div class="signup-field">
+                                <label for="signup-primary-exercise">주 운동</label>
+                                <input id="signup-primary-exercise" name="primary_exercise" form="signup-main-form"
+                                    placeholder="예: 헬스, 달리기">
+                            </div> -->
+                            <!-- <div class="signup-field">
+                                <label for="signup-squat">스쿼트 (kg)</label>
+                                <input id="signup-squat" name="squat_kg" form="signup-main-form" type="number" min="0" placeholder="선택 입력">
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-bench">벤치프레스 (kg)</label>
+                                <input id="signup-bench" name="bench_kg" form="signup-main-form" type="number" min="0" placeholder="선택 입력">
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-deadlift">데드리프트 (kg)</label>
+                                <input id="signup-deadlift" name="deadlift_kg" form="signup-main-form" type="number" min="0" placeholder="선택 입력">
+                            </div> -->
+                            <div class="signup-field">
+                                <label for="signup-exercise-goal">운동 목표</label>
+                                <select id="signup-exercise-goal" name="exercise_goal" form="signup-main-form">
+                                    <option value="">선택 안 함</option>
+                                    <option value="weight_loss">체중 감량</option>
+                                    <option value="strength">근력 향상</option>
+                                    <option value="fitness">체력 증진</option>
+                                    <option value="health">건강 유지</option>
+                                </select>
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-exercise-duration">1회 운동 가능 시간 (분)</label>
+                                <input id="signup-exercise-duration" name="exercise_duration" form="signup-main-form"
+                                    type="number" min="10" max="300" placeholder="선택 입력">
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-exercise-time">선호 운동 시간</label>
+                                <select id="signup-exercise-time" name="exercise_time" form="signup-main-form">
+                                    <option value="">선택 안 함</option>
+                                    <option>아침</option>
+                                    <option>점심</option>
+                                    <option>저녁</option>
+                                </select>
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-meal-goal">식단 목표</label>
+                                <select id="signup-meal-goal" name="meal_goal" form="signup-main-form">
+                                    <option value="">선택 안 함</option>
+                                    <option>체중 감량</option>
+                                    <option>근육 증가</option>
+                                    <option>균형 잡힌 식사</option>
+                                </select>
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-activity">평소 활동량</label>
+                                <select id="signup-activity" name="activity_level" form="signup-main-form">
+                                    <option value="">선택 안 함</option>
+                                    <option>낮음</option>
+                                    <option>보통</option>
+                                    <option>높음</option>
+                                </select>
+                            </div>
+                        </div>
+                        <fieldset class="signup-method">
+                            <legend>운동 가능 요일</legend>
+                            <div class="signup-days">
+                                <label>
+                                    <input type="checkbox" name="exercise_days" value="mon" form="signup-main-form">
+                                    월
+                                </label>
+                                <label>
+                                    <input type="checkbox" name="exercise_days" value="tue" form="signup-main-form">
+                                    화
+                                </label>
+                                <label>
+                                    <input type="checkbox" name="exercise_days" value="wed" form="signup-main-form">
+                                    수
+                                </label>
+                                <label>
+                                    <input type="checkbox" name="exercise_days" value="thu" form="signup-main-form">
+                                    목
+                                </label>
+                                <label>
+                                    <input type="checkbox" name="exercise_days" value="fri" form="signup-main-form">
+                                    금
+                                </label>
+                                <label>
+                                    <input type="checkbox" name="exercise_days" value="sat" form="signup-main-form">
+                                    토
+                                </label>
+                                <label>
+                                    <input type="checkbox" name="exercise_days" value="sun" form="signup-main-form">
+                                    일
+                                </label>
+                            </div>
+                        </fieldset>
+{# 기존
+                        <div class="signup-optional-grid">
+                            <div class="signup-field">
+                                <label for="signup-equipment">운동 가능 장소</label>
+                                <input id="signup-equipment" name="exercise_place" form="signup-main-form"
+                                    placeholder="예: 집, 헬스장">
+                            </div>
+                            <div class="signup-field">
+                                <label for="signup-equipment-items">보유 운동기구</label>
+                                <input id="signup-equipment-items" name="exercise_equipment" form="signup-main-form"
+                                    placeholder="예: 덤벨, 매트">
+                            </div>
+                        </div>
+
+#}
+<!-- 추가: 기존 기준 코드에서 장소·기구 선택 -->
+                        <fieldset class="signup-method">
+                            <legend>운동 가능 장소</legend><div class="signup-days">
+                            {% for place in signup_places %}
+                            <label><input type="checkbox" name="exercise_place" value="{{ place.exercise_place_code }}" form="signup-main-form">{{ place.exercise_place_name }}</label>
+                            {% endfor %}</div>
+                        </fieldset>
+                        <fieldset class="signup-method">
+                            <legend>보유 운동기구</legend><div class="signup-days">
+                            {% for equip in signup_equipment %}
+                            <label><input type="checkbox" name="exercise_equipment" value="{{ equip.exercise_equip_code }}" form="signup-main-form">{{ equip.exercise_equip_name }}</label>
+                            {% endfor %}</div>
+                        </fieldset>
+                        <div class="signup-modal-actions">
+                            <button type="button" class="signup-prev" data-signup-modal-close>취소</button>
+                            <button type="button" class="signup-next" data-health-save>저장</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <div class="signup-controls" data-step-controls>
+                <button type="button" class="signup-prev" data-prev-step="2"
+                    onclick='location.href="/auth/signup/terms"'>이전 단계</button>
+                <button type="submit" class="signup-next" data-next-step="4" disabled form="signup-main-form">가입하기</button>
+            </div>
+        </section>
+        <p class="ui-auth-back"><a href="/auth/login">로그인으로 돌아가기</a></p>
+    </main>
+</body>
+
+</html>

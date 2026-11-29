@@ -1,0 +1,564 @@
+/* 계획 저장 모달 */
+.activity-plan-dialog {
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+}
+
+.activity-plan-form {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.activity-plan-form .ui-field {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.activity-plan-form label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.activity-plan-form input,
+.activity-plan-form select,
+.activity-plan-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 12px;
+    background: var(--f-card, #fff);
+    color: inherit;
+    font: inherit;
+}
+
+.activity-plan-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.activity-plan-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.activity-plan-help {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+    opacity: 0.75;
+}
+
+/* 마이페이지 계획 목록 */
+.activity-plan-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.activity-plan-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 16px;
+    background: var(--f-soft, #f5f9f2);
+}
+
+.activity-plan-date {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.7;
+}
+
+.activity-plan-card h3 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.activity-plan-content {
+    margin: 0;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.activity-plan-details {
+    margin: 0;
+}
+
+.activity-plan-details > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--f-line, #dce5d8);
+}
+
+.activity-plan-details dt {
+    font-size: 13px;
+    opacity: 0.75;
+}
+
+.activity-plan-details dd {
+    margin: 0;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.activity-plan-card > button {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.activity-plan-empty {
+    grid-column: 1 / -1;
+    padding: 28px 16px;
+    border-radius: 14px;
+    background: var(--f-soft, #f5f9f2);
+    text-align: center;
+}
+
+.activity-plan-empty p {
+    margin: 0 0 12px;
+}
+
+@media (max-width: 640px) {
+    .activity-plan-grid,
+    .activity-plan-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-plan-form .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+#exercise-plan-form .activity-plan-fields {
+    align-items: start;
+}
+
+#exercise-plan-form .activity-plan-fields .ui-field {
+    grid-template-rows: auto auto;
+    align-content: start;
+}
+
+#exercise-plan-form .activity-plan-fields input {
+    height: 50px;
+    min-height: 50px;
+}
+
+#exercise-plan-form .activity-plan-fields .activity-plan-help {
+    margin: 0;
+}
+
+ex:is(#exercise-plans, #meal-plans) {
+    scroll-margin-top: 90px;
+}
+
+.exercise-plan-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.exercise-plan-toolbar > p {
+    margin: 0;
+}
+
+.exercise-plan-toolbar form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.exercise-plan-toolbar label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.exercise-plan-toolbar select {
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 12px;
+    background: var(--f-paper, #fff);
+    color: inherit;
+    font: inherit;
+}
+
+.exercise-plan-list {
+    border-top: 1px solid var(--f-line, #dce5d8);
+}
+
+.exercise-plan-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--f-line, #dce5d8);
+}
+
+.exercise-plan-main {
+    min-width: 0;
+}
+
+.exercise-plan-heading {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.exercise-plan-heading time {
+    color: var(--muted, #6e867a);
+    font-size: 13px;
+}
+
+.exercise-plan-heading h3 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.exercise-plan-minutes {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.exercise-plan-state {
+    margin: 8px 0;
+    color: var(--muted, #6e867a);
+    font-size: 12px;
+}
+
+.exercise-plan-detail summary {
+    width: fit-content;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.exercise-plan-detail-content {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--f-soft, #edf4e9);
+}
+
+.exercise-plan-detail-content dl {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.exercise-plan-detail-content dl > div {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 10px;
+    font-size: 13px;
+}
+
+.exercise-plan-detail-content dt {
+    color: var(--muted, #6e867a);
+}
+
+.exercise-plan-detail-content dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.exercise-plan-detail-content > p {
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.exercise-plan-page-info {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+@media (max-width: 640px) {
+    .exercise-plan-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .exercise-plan-heading {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 12px;
+    }
+
+    .exercise-plan-heading time {
+        grid-column: 1 / -1;
+    }
+
+    .exercise-plan-actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+}
+
+/* 운동계획 목록 */
+ex:is(#exercise-plans, #meal-plans) {
+    padding: 26px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .ui-panel-title h2 {
+    margin-bottom: 6px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .ui-panel-title p {
+    line-height: 1.6;
+}
+
+/* 조회 영역 */
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-toolbar {
+    margin: 22px 0 8px;
+    padding: 12px 0 16px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-toolbar > .ui-caption {
+    margin: 0;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--f-soft, #edf4e9);
+    color: var(--f-green, #24543e);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-toolbar form {
+    gap: 8px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-toolbar label {
+    margin-right: 3px;
+    color: var(--muted, #6e867a);
+    font-size: 12px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-toolbar select {
+    min-width: 108px;
+    border-radius: 10px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-toolbar .ui-button {
+    border-radius: 10px;
+}
+
+/* 목록 한 줄 */
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-list {
+    border-top: 0;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-row {
+    position: relative;
+    gap: 18px;
+    margin: 0;
+    padding: 22px 12px;
+    border-bottom: 1px solid var(--f-line, #dce5d8);
+    border-radius: 0;
+    transition: background-color .15s ease;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-row:hover {
+    background: var(--f-soft, #f3f7ef);
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-heading time {
+    grid-column: 1 / -1;
+    color: var(--muted, #6e867a);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-heading h3 {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+/* 운동 시간 */
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-minutes {
+    padding: 6px 11px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 999px;
+    background: var(--f-paper, #fff);
+    color: var(--f-green, #24543e);
+    font-size: 12px;
+}
+
+/* 수행 상태 */
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0;
+    font-size: 12px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-state::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #91a78a;
+}
+
+/* 상세 펼치기 */
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-detail summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 0;
+    color: var(--muted, #6e867a);
+    font-size: 12px;
+    font-weight: 700;
+    list-style: none;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-detail summary::-webkit-details-marker {
+    display: none;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-detail summary::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform .15s ease;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-detail[open] summary::before {
+    transform: rotate(45deg);
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-detail summary:hover {
+    color: var(--f-green, #24543e);
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-detail summary:focus-visible {
+    outline: 2px solid var(--f-green, #24543e);
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-detail-content {
+    margin-top: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 12px;
+    background: var(--f-soft, #f3f7ef);
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-detail-content > p {
+    padding-top: 12px;
+    border-top: 1px solid var(--f-line, #dce5d8);
+}
+
+/* 수행 버튼 */
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-actions {
+    padding-top: 25px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-actions .ui-button {
+    min-height: 40px;
+    padding: 10px 15px;
+    border-radius: 11px;
+    font-size: 12px;
+}
+
+/* 페이지 이동 */
+ex:is(#exercise-plans, #meal-plans) .ui-pagination {
+    align-items: center;
+    gap: 8px;
+    margin: 22px 0 0;
+}
+
+ex:is(#exercise-plans, #meal-plans) .exercise-plan-page-info {
+    min-width: 56px;
+    padding: 8px;
+    color: var(--muted, #6e867a);
+    text-align: center;
+    font-size: 12px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .ui-page-control {
+    border-radius: 10px;
+}
+
+ex:is(#exercise-plans, #meal-plans) .ui-page-control.is-disabled {
+    opacity: .45;
+}
+
+/* 모바일 */
+@media (max-width: 640px) {
+    ex:is(#exercise-plans, #meal-plans) {
+        padding: 20px 16px;
+    }
+
+    ex:is(#exercise-plans, #meal-plans) .exercise-plan-toolbar {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    ex:is(#exercise-plans, #meal-plans) .exercise-plan-toolbar form {
+        width: 100%;
+    }
+
+    ex:is(#exercise-plans, #meal-plans) .exercise-plan-toolbar select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    ex:is(#exercise-plans, #meal-plans) .exercise-plan-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 20px 4px;
+    }
+
+    ex:is(#exercise-plans, #meal-plans) .exercise-plan-actions {
+        padding-top: 0;
+        justify-content: flex-end;
+    }
+}
+
+#meal-plans .exercise-plan-heading time {
+    white-space: normal;
+    line-height: 1.6;
+}
+
+#meal-plans .exercise-plan-minutes {
+    text-align: center;
+}

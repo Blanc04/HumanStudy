@@ -1,0 +1,486 @@
+{% extends 'pages/layout.html' %}
+
+{% block page_title %}
+<title>식단 기록 | JAVA</title>
+{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="/css/mypage.css">
+<link rel="stylesheet" href="/css/activity-plans.css">
+<script src="/assets/js/mypage_meal.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<!-- <p class="ui-sample-note">화면 예시 · 실제 회원 데이터가 아닙니다</p> -->
+<div class="page-heading">
+    <p class="eyebrow">MYPAGE</p>
+    <h1>식단 기록</h1>
+    <p>나의 기록과 기간별 변화를 확인하세요.</p>
+</div>
+<nav class="ui-tabs" aria-label="페이지 메뉴">
+    <a href="/mypage/account" class="" >회원정보·목표</a>
+    <a href="/mypage/health/records" class="" >건강 기록</a>
+    <a href="/mypage/exercise/records" class="" >운동 기록</a>
+    <a href="/mypage/meal/records" class="is-active" aria-current=page>식단 기록</a>
+</nav>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>식단 기록 요약</h2>
+        <p>오늘 식사한 음식의 열량을 기준으로 표시합니다.</p>
+    </div>
+    <div class="ui-sample-stats">
+        <div class="ui-sample-stat">
+            <span>하루 목표</span>
+
+            {% if result_goal.get('meal_goal_kcal') != none %}
+            <strong>
+                {{ "{:,.0f}".format(result_goal['meal_goal_kcal']) }} kcal
+            </strong>
+            {% else %}
+            <strong>미설정</strong>
+            {% endif %}
+
+            <small>
+                {{ result_goal.get('meal_goal_description') or '식단목표를 설정해주세요.' }}
+            </small>
+        </div>
+
+        <div class="ui-sample-stat">
+            <span>오늘 확인된 섭취 열량</span>
+
+            <strong>
+                {{ "{:,.0f}".format(today_kcal) }} kcal
+            </strong>
+
+            {% if unknown_food_count > 0 %}
+            <small>
+                열량 미확인 음식 {{ unknown_food_count }}개 포함
+            </small>
+            {% else %}
+            <small>오늘 기록한 음식 열량 합계</small>
+            {% endif %}
+        </div>
+
+        <div class="ui-sample-stat">
+            {% if remaining_kcal == none %}
+            <span>남은 열량</span>
+            <strong>-</strong>
+            <small>식단목표를 설정해주세요.</small>
+
+            {% else %}
+
+                {% if remaining_kcal < 0 %}
+                <span>초과 열량</span>
+                <strong>
+                    {{ "{:,.0f}".format(-remaining_kcal) }} kcal
+                </strong>
+                {% else %}
+                <span>남은 열량</span>
+                <strong>
+                    {{ "{:,.0f}".format(remaining_kcal) }} kcal
+                </strong>
+                {% endif %}
+
+                {% if unknown_food_count > 0 %}
+                <small>
+                    확인된 열량 기준 · 미확인 음식
+                    {{ unknown_food_count }}개 제외
+                </small>
+                {% else %}
+                <small>하루 목표 대비</small>
+                {% endif %}
+
+            {% endif %}
+        </div>
+    </div>
+    <div class="ui-account-actions">
+        <button type="button"
+            class="ui-button ui-button-primary"
+            data-modal-open="meal-goal">
+            식단목표 설정
+        </button>
+    </div>
+</section>
+<section class="ui-panel" id="meal-plans">
+    <div class="ui-panel-title">
+        <div>
+            <h2>나의 식단계획</h2>
+            <p>예정된 식단을 확인하고 식사 후 실제 섭취 내용을 기록해주세요.</p>
+        </div>
+    </div>
+
+    <div class="exercise-plan-toolbar">
+        <p class="ui-caption">조회된 계획 {{plan_count}}건</p>
+
+        <form action="/mypage/meal/records#meal-plans" method="get">
+            <input type="hidden" name="page" value="{{page}}">
+            <input type="hidden" name="period" value="{{period}}">
+            <input type="hidden" name="plan_page" value="1">
+
+            <label for="meal-plan-status">계획 상태</label>
+
+            <select id="meal-plan-status" name="plan_status">
+                <option value="pending"
+                        {% if plan_status == 'pending' %}selected{% endif %}>
+                    미기록
+                </option>
+                <option value="done"
+                        {% if plan_status == 'done' %}selected{% endif %}>
+                    기록 완료
+                </option>
+                <option value="all"
+                        {% if plan_status == 'all' %}selected{% endif %}>
+                    전체
+                </option>
+            </select>
+
+            <button type="submit" class="ui-button ui-button-ghost">
+                조회
+            </button>
+        </form>
+    </div>
+
+    <div class="exercise-plan-list">
+        {% for plan in meal_plans %}
+        <article class="exercise-plan-row">
+            <div class="exercise-plan-main">
+                <div class="exercise-plan-heading">
+                    <time datetime="{{plan['planned_date']}}">
+                        {{plan['planned_date'].strftime('%Y.%m.%d')}}
+                        · {{plan['meal_category']}}
+                    </time>
+
+                    <h3>{{plan['plan_title']}}</h3>
+
+                    <span class="exercise-plan-minutes">
+                        {% if plan['planned_kcal'] != none %}
+                        {{'{:,.0f}'.format(plan['planned_kcal'])}} kcal
+                        {% else %}
+                        열량 미확인
+                        {% endif %}
+                    </span>
+                </div>
+
+                <p class="exercise-plan-state">
+                    {% if plan['linked_record_code'] == none %}
+                    미기록
+                    {% else %}
+                    기록 완료
+                    {% endif %}
+                </p>
+
+                <details class="exercise-plan-detail">
+                    <summary>상세보기</summary>
+
+                    <div class="exercise-plan-detail-content">
+                        <dl>
+                            <div>
+                                <dt>식사 구분</dt>
+                                <dd>{{plan['meal_category']}}</dd>
+                            </div>
+                        </dl>
+
+                        <p>{{plan['plan_content']}}</p>
+                    </div>
+                </details>
+            </div>
+
+            <div class="exercise-plan-actions">
+                {% if plan['linked_record_code'] == none %}
+                <button type="button"
+                        class="ui-button ui-button-primary"
+                        data-meal-plan-record
+                        data-plan-code="{{plan['meal_plan_code']}}">
+                    식사 기록하기
+                </button>
+                {% else %}
+                <button type="button"
+                        class="ui-button ui-button-ghost"
+                        data-modal-open="record-add"
+                        data-record-code="{{plan['linked_record_code']}}">
+                    기록 수정
+                </button>
+                {% endif %}
+            </div>
+        </article>
+        {% else %}
+        <div class="activity-plan-empty">
+            <p>선택한 상태의 식단계획이 없습니다.</p>
+            <a href="/health/meal" class="ui-text-link">
+                식단 추천 보러 가기 →
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if plan_count > 0 %}
+    <nav class="ui-pagination" aria-label="식단계획 페이지 선택">
+        {% if plan_page > 1 %}
+        <a class="ui-page-control"
+           href="?page={{page}}&amp;period={{period}}&amp;plan_status={{plan_status}}&amp;plan_page={{plan_page - 1}}#meal-plans">
+            이전
+        </a>
+        {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            이전
+        </span>
+        {% endif %}
+
+        <span class="exercise-plan-page-info">
+            {{plan_page}} / {{plan_total_page}}
+        </span>
+
+        {% if plan_page < plan_total_page %}
+        <a class="ui-page-control"
+           href="?page={{page}}&amp;period={{period}}&amp;plan_status={{plan_status}}&amp;plan_page={{plan_page + 1}}#meal-plans">
+            다음
+        </a>
+        {% else %}
+        <span class="ui-page-control is-disabled" aria-disabled="true">
+            다음
+        </span>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+<section class="ui-panel ">
+    <div class="ui-panel-title">
+        <h2>식단 기록 내역</h2>
+    </div>
+    <div class="ui-toolbar">
+        <form method="get" action="/mypage/meal/records">
+            <input type="hidden" name="plan_page" value="{{plan_page}}">
+            <input type="hidden" name="plan_status" value="{{plan_status}}">
+            <label for="meal-record-period">조회 기간</label>
+            <select id="meal-record-period" name="period">
+                <option value="1" {% if period|default('1')|string == '1' %}selected{% endif %}>최근 1개월</option>
+                <option value="3" {% if period|default('1')|string == '3' %}selected{% endif %}>최근 3개월</option>
+                <option value="all" {% if period|default('1')|string == 'all' %}selected{% endif %}>전체</option>
+            </select>
+            <button type="submit" class="ui-button ui-button-ghost">조회</button>
+        </form>
+        <button type="button" class="ui-button ui-button-ghost" data-modal-open="record-add">기록 추가</button>
+    </div>
+    <div class="ui-table-scroll">
+        <table class="ui-table record-history-table">
+            <thead>
+                <tr>
+                    <th scope="col">식사 일시</th>
+                    <th scope="col">식사 구분</th>
+                    <th scope="col">식사 내용·메모</th>
+                    <th scope="col">관리</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in result_meal_records|default([]) %}
+                <tr>
+                    <td>{{ record['meal_occurred_at'].strftime('%Y.%m.%d %H:%M') if record['meal_occurred_at'] else '-' }}</td>
+                    <td>{{ record['meal_record_category'] if record['meal_record_category'] != none and record['meal_record_category'] != '' else '-' }}</td>
+                    <td>{{ record['meal_record_content'] if record['meal_record_content'] != none and record['meal_record_content'] != '' else '-' }}</td>
+                    <td><button type="button" class="ui-table-link" data-modal-open="record-add" data-record-code="{{ record['meal_record_code'] }}">수정</button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">선택한 기간에 등록된 식단 기록이 없습니다.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<nav class="ui-pagination" aria-label="페이지 선택">
+    {% if page > 1 %}
+    <a class="ui-page-control"
+       href="?page={{page - 1}}&amp;period={{period}}&amp;plan_page={{plan_page}}&amp;plan_status={{plan_status}}">
+        이전
+    </a>
+    {% else %}
+    <span class="ui-page-control is-disabled" aria-disabled="true">
+        이전
+    </span>
+    {% endif %}
+
+    {% for i in range(1, total_page + 1) %}
+    <a class="ui-page-number{% if i == page %} is-active{% endif %}"
+       href="?page={{i}}&amp;period={{period}}&amp;plan_page={{plan_page}}&amp;plan_status={{plan_status}}"
+       {% if i == page %}aria-current="page"{% endif %}>
+        {{i}}
+    </a>
+    {% endfor %}
+
+    {% if page < total_page %}
+    <a class="ui-page-control"
+       href="?page={{page + 1}}&amp;period={{period}}&amp;plan_page={{plan_page}}&amp;plan_status={{plan_status}}">
+        다음
+    </a>
+    {% else %}
+    <span class="ui-page-control is-disabled" aria-disabled="true">
+        다음
+    </span>
+    {% endif %}
+</nav>
+<!-- 식단목표 설정 -->
+<div class="ui-modal" id="meal-goal"
+    role="dialog" aria-modal="true"
+    aria-labelledby="meal-goal-title" aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-record-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="meal-goal-title">식단목표 설정</h2>
+            <button type="button" class="ui-icon-button"
+                aria-label="식단목표 설정 닫기" data-record-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>하루 목표 섭취 열량과 실천할 식사 방향을 설정하세요.</p>
+
+        <form id="meal-goal-form"
+            action="/mypage/goals/meal" method="post">
+
+            <div class="ui-field">
+                <label for="meal-goal-kcal">
+                    하루 목표 섭취 열량 (kcal)
+                </label>
+                <input type="number" id="meal-goal-kcal"
+                    name="meal_goal_kcal"
+                    min="1" step="0.01" placeholder="예: 1800" required>
+            </div>
+
+            <div class="ui-field">
+                <label for="meal-goal-description">식단 목표 설명</label>
+                <input type="text" id="meal-goal-description"
+                    name="meal_goal_description" maxlength="255"
+                    placeholder="예: 균형 식사, 규칙적인 식사">
+            </div>
+
+            <p class="support-modal-help">
+                오늘 기록한 식사의 열량을 합산하여
+                목표 대비 섭취량을 표시합니다.
+            </p>
+
+            <p id="meal-goal-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button" class="ui-button ui-button-ghost"
+                    data-record-modal-close>취소</button>
+                <button type="submit" class="ui-button ui-button-primary">
+                    목표 저장
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- 식단 기록 추가·수정 -->
+<div class="ui-modal" id="record-add"
+    role="dialog" aria-modal="true"
+    aria-labelledby="meal-record-title" aria-hidden="true">
+
+    <div class="ui-modal-backdrop" data-record-modal-close></div>
+
+    <div class="ui-modal-box">
+        <div class="ui-modal-heading">
+            <h2 id="meal-record-title">식단 기록</h2>
+            <button type="button" class="ui-icon-button"
+                aria-label="식단 기록 닫기" data-record-modal-close>
+                <img src="/assets/icons/close.svg" alt="">
+            </button>
+        </div>
+
+        <p>식사 일시와 먹은 음식을 기록하세요.</p>
+
+        <form id="meal-record-form"
+            action="/mypage/meal/records/save" method="post">
+
+            <input type="hidden" id="meal-record-code"
+                name="meal_record_code">
+
+            <input type="hidden" id="meal-record-plan-code"
+                name="meal_plan_code">
+
+            <div class="ui-field">
+                <label for="meal-record-occurred">식사 일시</label>
+                <input type="datetime-local" id="meal-record-occurred"
+                    name="meal_occurred_at" step="1" required>
+            </div>
+
+            <div class="ui-field">
+                <label for="meal-record-category">식사 구분</label>
+                <select id="meal-record-category"
+                    name="meal_record_category" required>
+                    <option value="아침">아침</option>
+                    <option value="점심">점심</option>
+                    <option value="저녁">저녁</option>
+                    <option value="간식">간식</option>
+                </select>
+            </div>
+
+            <div id="meal-record-food-list">
+                <fieldset class="record-food-item">
+                    <legend>먹은 음식</legend>
+
+                    <div class="ui-field">
+                        <label>
+                            음식명
+                            <input type="text" name="foods_name"
+                                maxlength="255" placeholder="예: 현미밥"
+                                required>
+                        </label>
+                    </div>
+
+                    <div class="record-modal-grid">
+                        <div class="ui-field">
+                            <label>
+                                섭취량
+                                <input type="number" name="foods_serving"
+                                    min="0.01" step="0.01"
+                                    placeholder="예: 150">
+                            </label>
+                        </div>
+
+                        <div class="ui-field">
+                            <label>
+                                단위
+                                <input type="text" name="foods_serving_unit"
+                                    maxlength="20" placeholder="예: g, ml, 개">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="ui-field">
+                        <label>
+                            실제 섭취량에 해당하는 열량 (kcal, 선택 입력)
+                            <input type="number" name="foods_kcal"
+                                min="0" step="0.01"
+                                placeholder="모르면 비워 주세요.">
+                        </label>
+                    </div>
+                </fieldset>
+            </div>
+
+            <button type="button"
+                class="ui-button ui-button-ghost"
+                id="meal-record-add-food">
+                음식 추가
+            </button>
+
+            <div class="ui-field">
+                <label for="meal-record-content">메모</label>
+                <textarea id="meal-record-content"
+                    name="meal_record_content" rows="3"
+                    placeholder="예: 점심 식사"></textarea>
+            </div>
+
+            <p id="meal-record-error" role="alert" hidden></p>
+
+            <div class="ui-modal-actions">
+                <button type="button" class="ui-button ui-button-ghost"
+                    data-record-modal-close>취소</button>
+                <button type="submit" class="ui-button ui-button-primary">
+                    기록 저장
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

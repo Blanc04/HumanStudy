@@ -1,0 +1,302 @@
+.ui-main .ui-profile{padding:12px 0 6px}
+.ui-main .ui-panel .ui-empty+.ui-button{margin-top:14px}
+.ui-account-details{margin:18px 0;padding:15px;border-radius:14px;background:#f5f9f6}.ui-account-details div{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.ui-account-details dt{color:#6e867a}.ui-account-details dd{margin:0;font-weight:800}.ui-account-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.ui-code-timer{color:#b15252;font-size:12px;font-weight:800}.ui-change-feedback{min-height:20px;color:#3a765e;font-size:12px;font-weight:700}
+.ui-main .ui-panel .ui-empty+.ui-text-link{margin-top:15px}
+
+
+.ui-sample-stat { background: #f2f6ed; }
+.ui-detail-meta { background: #f1f5ea; }
+input[type=checkbox], input[type=radio] { accent-color: #23563f; }
+
+#account-edit .account-phone-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+#account-edit .account-phone-row input {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+}
+
+#account-edit .account-phone-row button {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    #account-edit .account-phone-row {
+        flex-direction: column;
+    }
+
+    #account-edit .account-phone-row input {
+        flex: auto;
+        width: 100%;
+    }
+}
+
+#account-edit .account-address-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+#account-edit .account-address-row input {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+}
+
+#account-edit .account-address-row button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 44px;
+    padding: 10px 14px;
+}
+
+#email-change .email-send-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0 18px;
+}
+
+#email-change-send-status {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--f-soft, #edf4e9);
+    color: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+#email-change-send-code {
+    flex-shrink: 0;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    #email-change .email-send-row {
+        flex-wrap: wrap;
+    }
+
+    #email-change-send-status {
+        flex-basis: 100%;
+    }
+}
+
+#password-change .account-password-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+#password-change .account-password-row input {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+}
+
+#password-change .account-password-row button {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+#password-change-check-status {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#password-change-check-status[data-state="error"] {
+    color: #b44838;
+}
+
+#password-change-check-status[data-state="success"] {
+    color: var(--f-green, #24543e);
+}
+
+.record-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+}
+
+.record-modal-grid .ui-field {
+    min-width: 0;
+}
+
+.record-food-item {
+    min-width: 0;
+    margin: 16px 0;
+    padding: 16px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 14px;
+    background: var(--f-soft, #f3f7ee);
+}
+
+.record-food-item legend {
+    padding: 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.record-food-item .ui-field > label {
+    display: block;
+}
+
+.record-food-item label > input {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    box-sizing: border-box;
+}
+
+#meal-record-add-food {
+    margin-bottom: 18px;
+}
+
+@media (max-width: 480px) {
+    .record-modal-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+#health-basic .ui-modal-box {
+    width: min(100%, 680px);
+}
+
+#health-basic .health-basic-section {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--f-line, #dce5d8);
+}
+
+#health-basic .health-basic-section h3 {
+    margin: 0 0 16px;
+    font-size: 16px;
+}
+
+#health-basic .health-basic-choices {
+    min-width: 0;
+    margin: 16px 0;
+    padding: 14px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 12px;
+}
+
+#health-basic .health-basic-choices legend {
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#health-basic .health-basic-choice-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+#health-basic .health-basic-choice-list label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+}
+
+#health-basic .health-basic-choice-list input {
+    margin: 0;
+    accent-color: var(--f-green, #24543e);
+}
+
+.account-activity-panel {
+    margin-top: 24px;
+}
+
+.account-activity-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.account-activity-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--f-line, #dce5d8);
+    border-radius: 14px;
+    background: var(--f-paper, #fff);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.account-activity-tag {
+    align-self: flex-start;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--f-soft, #edf4e9);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.account-activity-card h3 {
+    margin: 16px 0 8px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.account-activity-card p {
+    flex: 1;
+    margin: 0 0 20px;
+    font-size: 13px;
+    line-height: 1.7;
+    opacity: 0.75;
+    overflow-wrap: anywhere;
+}
+
+.account-activity-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+a.account-activity-card:hover {
+    border-color: #91ad87;
+    background: var(--f-soft, #edf4e9);
+    color: inherit;
+    text-decoration: none;
+}
+
+a.account-activity-card:focus-visible {
+    outline: 2px solid #648b60;
+    outline-offset: 3px;
+}
+
+.account-activity-card.is-pending .account-activity-link {
+    font-weight: 500;
+    opacity: 0.6;
+}
+
+@media (max-width: 1100px) {
+    .account-activity-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .account-activity-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    {% block page_title %}
+    <title>JAVA | 관리자 레이아웃</title>
+    {% endblock %}
+
+    <script>
+        document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light';
+    </script>
+
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    {% block page_styles %}
+    {% endblock %}
+    <link rel="stylesheet" href="/css/theme-dark.css">
+    <script src="/assets/js/admin_layout.js" defer></script>
+    <link rel="stylesheet" href="/css/forest-theme.css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <header class="app-header">
+        <button class="icon-button menu-button" type="button" aria-label="메뉴 열기" aria-controls="app-sidebar" aria-expanded="false" data-sidebar-open>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+        </button>
+        <a class="brand" href="/admin/dashboard"><img src="/assets/forest/java-leaf-logo.png" alt="">JAVA<span>건강관리</span></a>
+        <form class="global-search" role="search" data-form="header-ai-question">
+            <label class="sr-only" for="header-question">AI에게 질문</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.4"/>
+                <path d="m16 16 4 4"/>
+            </svg>
+            <input id="header-question" name="question" type="search" placeholder="운동과 식단에 대해 질문해 보세요">
+            <button type="submit">AI 질문</button>
+        </form>
+        <div class="header-actions">
+            <div class="popover-anchor">
+                <button class="icon-button notification-button" type="button" aria-label="알림 확인" aria-controls="notification-popover" aria-expanded="false" data-notification-open>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+                    </svg>
+                </button>
+                <section class="header-popover" id="notification-popover" aria-label="알림" aria-hidden="true">
+                    <strong>알림</strong>
+                    <p>새로운 알림이 없습니다.</p>
+                </section>
+            </div>
+            <div class="popover-anchor">
+                <button class="profile-trigger" type="button" aria-controls="profile-popover" aria-expanded="false" data-profile-open>
+                    <span class="avatar" aria-hidden="true">하</span>
+                    <span class="profile-trigger-text">
+                        <strong data-field="member-name">
+                            {{request.session.get('layout_user_name') or ''}}
+                        </strong>
+                        <small data-field="member-grade">{{ request.session.get('layout_user_role') }}등급</small>
+                    </span>
+                    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                </button>
+                <section class="header-popover profile-popover" id="profile-popover" role="dialog" aria-modal="false" aria-label="내 프로필" aria-hidden="true">
+                    <div class="popover-title">
+                        <strong>내 프로필</strong>
+                        <button class="text-close" type="button" data-profile-close aria-label="프로필 닫기">
+                            <img src="/assets/icons/close.svg" alt="">
+                        </button>
+                    </div>
+                    <div class="profile-card">
+                        <div class="profile-avatar" aria-label="나의 아바타">하</div>
+                        <div>
+                            <strong data-field="popover-member-name">{{request.session.get('layout_user_name') or ''}}</strong>
+                            <span class="grade-badge" data-field="popover-member-grade">{{ request.session.get('layout_user_role') }}등급</span>
+                            <small data-field="member-points">포인트 100P</small>
+                        </div>
+                    </div>
+                    <div class="profile-health">
+                        <strong>기초 건강정보</strong>
+                        <dl>
+                            <div>
+                                <dt>신장</dt>
+                                <dd data-field="profile-height">{{ request.session.get('layout_user_height') }} cm</dd>
+                            </div>
+                            <div>
+                                <dt>체중</dt>
+                                <dd data-field="profile-weight">{{ request.session.get('layout_user_weight') }} kg</dd>
+                            </div>
+                            <div>
+                                <dt>BMI</dt>
+                                <dd data-field="profile-bmi">{{ request.session.get('layout_user_bmi') }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <a class="popover-link" href="/health/body">
+                        건강정보 자세히 보기
+                        <img class="cta-icon" src="/assets/icons/direction.svg" alt="">
+                    </a>
+                </section>
+            </div>
+        </div>
+    </header>
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+    <div class="app-layout">
+        <!-- {% block sidebar %} -->
+        <nav class="sidebar" id="app-sidebar" aria-label="주 메뉴">
+            <div class="sidebar-brand">
+                <img src="/assets/forest/java-leaf-logo.png" alt="JAVA 팀 로고">
+                <strong>운동·영양 정보 기반 생활관리</strong>
+            </div>
+            <h2>관리자 메뉴</h2>
+            <a href="/admin/dashboard" class="{{ 'is-active' if (request.url.path.split('/')[2] if request.url.path.startswith('/admin/') else '') == 'dashboard' else '' }}" {% if request.url.path == '/admin/dashboard' %}aria-current="page"{% endif %}><img class="forest-nav-icon" src="/assets/forest/icons/dashboard.svg" alt="">관리자 홈</a>
+            <a href="/admin/members" class="{{ 'is-active' if (request.url.path.split('/')[2] if request.url.path.startswith('/admin/') else '') == 'members' else '' }}" {% if request.url.path == '/admin/members' %}aria-current="page"{% endif %}><img class="forest-nav-icon" src="/assets/forest/icons/user.svg" alt="">회원 관리</a>
+            <a href="/admin/boards" class="{{ 'is-active' if (request.url.path.split('/')[2] if request.url.path.startswith('/admin/') else '') == 'boards' else '' }}" {% if request.url.path == '/admin/boards' %}aria-current="page"{% endif %}><img class="forest-nav-icon" src="/assets/forest/icons/board.svg" alt="">게시판 관리</a>
+            <div class="sidebar-group {{ 'is-open' if (request.url.path.split('/')[2] if request.url.path.startswith('/admin/') else '') == 'support' or request.url.path == '/admin/faq' else 'is-close' }}" data-sidebar-group="support">
+                <a class="sidebar-parent {{ 'is-active' if (request.url.path.split('/')[2] if request.url.path.startswith('/admin/') else '') == 'support' or request.url.path == '/admin/faq' else '' }}" href="/admin/support" {% if request.url.path == '/admin/support' %}aria-current="page"{% endif %}><img class="forest-nav-icon" src="/assets/forest/icons/support.svg" alt="">고객센터 관리</a>
+                <div class="sidebar-submenu">
+                    <a class="sub {{ 'is-active' if request.url.path == '/admin/support' else '' }}" href="/admin/support" {% if request.url.path == '/admin/support' %}aria-current="page"{% endif %}>문의·건의 관리</a>
+                    <a class="sub {{ 'is-active' if request.url.path == '/admin/faq' else '' }}" href="/admin/faq" {% if request.url.path == '/admin/faq' %}aria-current="page"{% endif %}>FAQ 관리</a>
+                </div>
+            </div>
+            <a class="admin-site-link" href="/dashboard/index">일반 홈페이지로 이동 ↗</a>
+            <div class="forest-sidebar-note"><img src="/assets/forest/icons/leaf.svg" alt=""><strong>작은 습관, 건강한 하루</strong><p>나에게 맞는 속도로 함께해요.</p></div>
+            <div class="sidebar-footer">
+                <a href="#" data-modal-open="theme-settings-modal">화면 설정</a>
+                <a href="/auth/login" data-action="logout">로그아웃</a>
+            </div>
+        </nav>
+        <!-- {% endblock %} -->
+        <div class="content-wrap">
+            <main class="page-main ui-main" id="main">
+                {% block content %}
+                {% endblock %}
+            </main>
+            <footer class="page-footer site-footer">
+                <div class="page-footer-inner">
+                    <div class="site-footer-top">
+                        <div>
+                            <strong class="site-footer-title">주요 서비스</strong>
+                            <nav aria-label="푸터 주요 서비스">
+                                <a href="/support/faq"><img class="forest-nav-icon" src="/assets/forest/icons/support.svg" alt="">고객센터</a>
+                                <a href="/board/index"><img class="forest-nav-icon" src="/assets/forest/icons/board.svg" alt="">게시판</a>
+                                <a href="/health/overview"><img class="forest-nav-icon" src="/assets/forest/icons/heart.svg" alt="">건강관리</a>
+                                <a href="/dashboard/index"><img class="forest-nav-icon" src="/assets/forest/icons/dashboard.svg" alt="">대시보드</a>
+                            </nav>
+                        </div>
+                        <div class="site-footer-team">
+                            <strong>JAVA TEAM</strong>
+                            <span>운동·영양 정보 기반 생활관리 추천 서비스</span>
+                            <a href="#" data-route="team-github">
+                                GitHub 바로가기
+                                <img src="/assets/icons/direction.svg" alt="">
+                            </a>
+                        </div>
+                    </div>
+                    <div class="site-footer-bottom">
+                        <nav aria-label="이용 정책">
+                            <a href="#" data-route="privacy">개인정보처리방침</a>
+                            <a href="#" data-route="terms">이용약관</a>
+                            <a href="#" data-route="location">위치안내</a>
+                            <a href="/support/faq">자주 묻는 질문</a>
+                        </nav>
+                        <p>JAVA 팀프로젝트 · 운동과 영양 정보를 바탕으로 건강한 생활을 함께합니다.</p>
+                        <small>COPYRIGHT © 2026 JAVA TEAM. ALL RIGHTS RESERVED.</small>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <div class="ui-modal" id="theme-settings-modal" role="dialog" aria-modal="true" aria-labelledby="theme-settings-modal-title" aria-hidden="true">
+        <div class="ui-modal-backdrop" data-modal-close></div>
+        <div class="ui-modal-box">
+            <div class="ui-modal-heading">
+                <h2 id="theme-settings-modal-title">화면 설정</h2>
+                <button type="button" id="theme-close-btn" class="ui-icon-button" aria-label="닫기" data-modal-close>
+                    <img src="/assets/icons/close.svg" alt="">
+                </button>
+            </div>
+            <div class="ui-choice-row">
+                <button type="button" data-theme-value="light" class="ui-choice" aria-pressed="true">라이트 모드</button>
+                <button type="button" data-theme-value="dark" class="ui-choice" aria-pressed="false">다크 모드</button>
+            </div>
+            <div class="ui-modal-actions"></div>
+        </div>
+    </div>
+    <!-- {% block page_modals %} -->
+    <!-- {% endblock %} -->
+</body>
+</html>

@@ -1,0 +1,29 @@
+{% extends "pages/layout/admin_layout.html" %}
+{% block title %}관리자 · 게시글 관리 | FLOWER{% endblock %}
+{% block css %}
+<link rel="stylesheet" href="/css/admin/pages.css">{% endblock %}
+{% block content %}
+{% set report_tab = request.query_params.get('tab') == 'reports' %}
+<div data-admin-section="boards">
+    <div class="admin-page">
+        <div class="page-title">
+            <div>
+                <h1>게시글 관리</h1>
+            </div>
+        </div>
+        <nav class="page-tabs" aria-label="게시글 관리 분류">
+            <a href="/admin/boards?tab=posts" {% if not report_tab %}class="is-active" aria-current="page" {% endif
+                %}>게시글 관리</a>
+            <a href="/admin/boards?tab=reports" {% if report_tab %}class="is-active" aria-current="page" {% endif %}>신고
+                관리</a>
+        </nav>
+        {% if report_tab %}
+        {% include "pages/admin/boards/_report_list.html" %}
+        {% else %}
+        {% include "pages/admin/boards/_post_list.html" %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+<script src="/js/admin/boards/list.js" defer></script>{% endblock %}
