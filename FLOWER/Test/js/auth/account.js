@@ -28,6 +28,18 @@ if (signupForm) {
             return
         }
 
+        // 비밀번호 규칙 검사
+        if (
+            !/[A-Z]/.test(password)
+            || !/[a-z]/.test(password)
+            || !/[0-9]/.test(password)
+        ) {
+            signupFeedback.textContent =
+                '비밀번호는 대문자, 소문자, 숫자를 각각 1개 이상 포함해야 합니다.'
+            signupFeedback.hidden = false
+            return
+        }
+
         // 비밀번호 일치 여부 확인
         if (password !== confirmation) {
             event.preventDefault()
@@ -40,6 +52,17 @@ if (signupForm) {
 
             // form 내부 입력값 수집
             const formData = new FormData(signupForm)
+
+            const phone = phoneInput.value.replace(/[^0-9]/g, '')
+
+            if (phone) {
+                const formattedPhone =
+                    phone.slice(0, 3) + '-' +
+                    phone.slice(3, 7) + '-' +
+                    phone.slice(7, 11)
+
+                formData.set('user_phone', formattedPhone)
+            }
 
             // 서버에 회원가입 요청
             const response = await fetch('/auth/account', {
@@ -149,7 +172,10 @@ function clearVerification() {
     verificationFeedback.textContent = ''
 }
 
-phoneInput.addEventListener('input', clearVerification)
+phoneInput.addEventListener('input', () => {
+    phoneInput.value = phoneInput.value.replace(/[^0-9]/g, '')
+    clearVerification()
+})
 emailInput.addEventListener('input', clearVerification)
 document.querySelectorAll('input[name="verification_method"]').forEach((radio) => {
     radio.addEventListener('change', clearVerification)

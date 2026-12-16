@@ -7,6 +7,8 @@ load_dotenv()
 ELASTIC_ENDPOINT = os.getenv('ELASTIC_ENDPOINT')
 ELASTIC_API_KEY = os.getenv('ELASTIC_API_KEY')
 
+ES_INDEX = os.getenv('ES_INDEX')
+
 MARIADB_HOST = os.getenv('MARIADB_HOST')
 MARIADB_PORT = os.getenv('MARIADB_PORT')
 MARIADB_USER = os.getenv('MARIADB_USER')
@@ -21,6 +23,9 @@ TEAM_SECRET_KEY = os.getenv('TEAM_SECRET_KEY')
 OCTOMO_API_KEY = os.getenv('OCTOMO_API_KEY')
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 
+APIHUB_AUTH_KEY = os.getenv('APIHUB_AUTH_KEY')
+SERVICE_KEY = os.getenv('SERVICE_KEY')
+
 DATABASE_URL = URL.create(
     drivername="mysql+pymysql",
     username=os.getenv('MARIADB_USER'),
@@ -29,3 +34,9 @@ DATABASE_URL = URL.create(
     port=os.getenv('MARIADB_PORT'),
     database=os.getenv('MARIADB_DATABASE'),
 )
+
+TOUR_API_KEY = os.getenv('TOUR_API_KEY')
+
+KAKAO_MAP_API_KEY = os.getenv('KAKAO_MAP_API_KEY')
+
+KAKAO_API_KEY=os.getenv('KAKAO_API_KEY')

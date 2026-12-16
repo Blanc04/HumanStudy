@@ -7,7 +7,6 @@
 {% endblock %}
 
 {% block content %}
-<!-- 관리자 · FAQ 관리 화면 시작: 예시 데이터는 HTML에 직접 작성 -->
 <div data-admin-section="faq">
     <div class="admin-page">
         <div class="page-title">
@@ -35,7 +34,6 @@
         </div>
         <div class="table-scroll">
             <table>
-                <caption class="visually-hidden">질문 · 관리 목록 예시</caption>
                 <thead>
                     <tr>
                         <th scope="col">질문</th>
@@ -46,7 +44,7 @@
                     {% for faq in faqs %}
                     <tr>
                         <td>
-                            <a class="table-link" href="/admin/faq/edit?faq_code={{ faq['faq_code'] }}">{{ faq['faq_title'] }}</a>
+                            <a class="table-link" href="/admin/faq/detail?faq_code={{ faq['faq_code'] }}">{{ faq['faq_title'] }}</a>
                         </td>
                         <td>
                             <div class="row faq-admin-actions"><a class="button button--small"
@@ -58,17 +56,22 @@
                             </div>
                         </td>
                     </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" style="text-align: center;">
+                            조회된 FAQ 내역이 없습니다.
+                        </td>
+                    </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-        <!-- <p class="field-help">FAQ 공개 설정은 최종 ERD 기준 개발 보류입니다.</p> -->
     </div>
 </div>
 <nav class="pagination" aria-label="목록 페이지">
 
     {% if faqsPage > 1 %}
-        <a href="/admin/faq?faqsPage={{ faqsPage - 1 }}">
+        <a href="/admin/faq?faqsPage={{ faqsPage - 1 }}&query={{ query | urlencode }}&sort={{ sort | urlencode }}">
             <button type="button">이전</button>
         </a>
     {% else %}
@@ -77,7 +80,7 @@
 
     {% for i in range(1, faqs_total_page + 1) %}
         {% if i <= 2 or i >= faqs_total_page - 1 or (i >= faqsPage - 2 and i <= faqsPage + 2) %}
-            <a href="/admin/faq?faqsPage={{ i }}">
+            <a href="/admin/faq?faqsPage={{ i }}&query={{ query | urlencode }}&sort={{ sort | urlencode }}">
                 <button type="button"
                     {% if i == faqsPage %}aria-current="page"{% endif %}>
                     {{ i }}
@@ -89,7 +92,7 @@
     {% endfor %}
 
     {% if faqsPage < faqs_total_page %}
-        <a href="/admin/faq?faqsPage={{ faqsPage + 1 }}">
+        <a href="/admin/faq?faqsPage={{ faqsPage + 1 }}&query={{ query | urlencode }}&sort={{ sort | urlencode }}">
             <button type="button">다음</button>
         </a>
     {% else %}
@@ -97,7 +100,6 @@
     {% endif %}
 
 </nav>
-<!-- 관리자 · FAQ 관리 화면 종료: 저장·삭제·인증·검색 처리 등은 팀에서 연결 -->
 {% endblock %}
 
 {% block js %}

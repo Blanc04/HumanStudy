@@ -1,88 +1,172 @@
-{% extends "pages/layout/layout.html" %}
-
-{% block title %}여행 후기 작성 | FLOWER{% endblock %}
-
-{% block css %}
-<link rel="stylesheet" href="/css/board/pages.css">
-{% endblock %}
-
-{% block content %}
+{% extends "pages/layout/layout.html" %} {% block title %}여행 후기 작성 |
+FLOWER{% endblock %} {% block css %}
+<link rel="stylesheet" href="/css/board/pages.css" />
+{% endblock %} {% block content %}
 <!-- 여행 후기 작성 화면 시작: 예시 데이터는 HTML에 직접 작성 -->
-<div class="container service-page">
-<p class="breadcrumb">
-<a class="" href="/">홈</a> <span>/</span> 여행 후기 작성</p>
-<div class="page-title">
-<div>
-<h1>여행 후기 작성</h1>
-</div>
-</div>
-<section class="content-card ">
-<h2>완료한 내 여행 선택</h2>
-<div class="field">
-<label for="completed-plan">후기를 작성할 여행</label>
-<select class="select" id="completed-plan" name="completed_plan">
-<option>강릉 바다와 커피, 2박 3일 · 여행 완료</option>
 
-</select>
-</div>
-<p class="field-help">본인이 실제로 다녀와 여행 완료 처리한 계획만 선택합니다.</p>
-</section>
-<section class="content-card ">
-<h2>새 게시글</h2>
-<section class="content-card ">
-<h2>연결된 내 여행계획</h2>
-<span class="status ">여행 완료</span>
-<h3>강릉 바다와 커피, 2박 3일</h3>
-<p>2026.11.14–11.16 · 본인 계획 예시</p>
-<a class="text-link" href="/mypage/plans/detail">연결한 여행 계획 보기</a>
-</section>
-<div class="field">
-<label for="post-title">제목</label>
-<input class="input" id="post-title" name="post_title" type="text"  placeholder="제목을 입력해 주세요" >
-</div>
-<div class="field">
-<label for="rating">별점</label>
-<select class="select" id="rating" name="rating">
-<option>5점 · 아주 만족</option>
-<option>4점</option>
-<option>3점</option>
-<option>2점</option>
-<option>1점</option>
-</select>
-</div>
-<div class="field">
-<label for="post-content">본문</label>
-<textarea class="textarea" id="post-content" name="post_content" rows="5" placeholder="여행 이야기를 들려주세요.">
-</textarea>
-</div>
-<div class="field">
-<label for="attachment">첨부파일</label>
-<input class="input" type="file" id="attachment" name="attachment" multiple>
-<p class="field-help">첨부 실패 시 제목과 본문을 유지하는 UI입니다. 실제 업로드는 연결하지 않았습니다.</p>
-<div class="attachment-row">
-<span>여행_메모.pdf · 예시</span>
-<button type="button" class="button button--small" data-action="remove-attachment">첨부파일 삭제</button>
-</div>
-</div>
-<div class="field">
-<label for="visibility">공개 여부</label>
-<select class="select" id="visibility" name="visibility">
-<option>공개</option>
-<option>비공개</option>
-</select>
-</div>
-<p class="message ">신규 초안은 일반 게시판과 검색 결과에 노출되지 않습니다.</p>
-<!-- 등록·저장·임시저장·첨부 처리는 팀에서 연결합니다. -->
-<div class="form-actions action-group-balanced action-group--3">
-<a class="button" href="/board/reviews">작성 취소</a>
-<button type="button" class="button " data-action="draft-save">신규 글 임시저장</button>
-<button type="button" class="button button--primary" data-action="post-save">여행 후기 게시</button>
-</div>
-</section>
+
+
+
+<!-- html에서 name이랑 fastapi가 받는 이름이 같으면 받아진다 -->
+ <!-- 임시저장 불러오기 까지만  -->
+<div class="container service-page">
+  <p class="breadcrumb">
+    <a class="" href="/">홈</a> <span>/</span> 여행 후기 작성
+  </p>
+  <div class="page-title">
+    <div>
+      <h1>여행 후기 작성</h1>
+    </div>
+  </div>
+
+
+
+
+  <section class="content-card">
+    
+    <h2>완료한 내 여행 선택</h2>
+    <div class="field">
+      <label for="completed-plan">후기를 작성할 여행</label>
+      <select class="select" id="completed-plan" name="plan_code">
+        {% for plan in completed %}
+        <option value="{{ plan.plan_code }}"
+          {% if plan_code == plan.plan_code %}selected{% endif %}>
+          {{ plan.plan_title }}
+        </option>
+      {% else %}
+      <option value="" disabled>
+          완료한 여행 계획이 없습니다.
+        </option>
+      {% endfor %}
+      </select>
+    </div>
+    <p class="field-help">
+      본인이 실제로 다녀와 여행 완료 처리한 계획만 선택합니다.
+    </p>
+  </section>
+  
+
+
+  <!-- 여기는 완료한 내여행에서 선택을 하던해야함... -->
+  <!-- 여기는 아직 미 제작입니다... -->
+   
+  <section class="content-card">
+    <h2>새 게시글</h2>
+    <section class="content-card">
+      <h2>연결된 내 여행계획</h2>
+      <span class="status">
+      {% if plan_detail_complete == 1 %}
+        여행 완료
+      {% else %}
+        -
+      {% endif %}
+      </span>
+      <h3>{{ plan_detail_title }}</h3>
+      <p>{{ plan_detail_start_time }} – {{ plan_detail_end_time }}</p>
+      <a class="text-link" href="/mypage/plans/detail?plan_code={{ plan_code }}">연결한 여행 계획 보기</a>
+    </section>
+
+    <!-- 여기가 작성영역이네 데이터 베이스로 넘어가는 구간임 -->
+     <!-- form 으로 감싸서 보내면 될듯 -->
+    
+     
+     <form
+        id="board-write-form"
+      action="/board/review/write"
+      method="post"
+      enctype="multipart/form-data"
+    >
+    <input type="hidden" value="{{ plan_code }}" name="plan_code">
+    <div class="field">
+      <label for="post-title">제목</label>
+      <input
+        class="input"
+        id="post-title"
+        name="board_title"
+        type="text"
+        placeholder="제목을 입력해 주세요"
+        required
+      />
+    </div>
+    <div class="field">
+      <label for="rating">별점</label>
+      <select class="select" id="rating" name="board_rating">
+        <option value="5">5점 · 아주 만족</option>
+        <option value="4" >4점</option>
+        <option value="3">3점</option>
+        <option value="2">2점</option>
+        <option value="1">1점</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="post-content">본문</label>
+      <textarea
+        class="textarea"
+        id="post-content"
+        name="board_content"
+        rows="5"
+        placeholder="여행 이야기를 들려주세요."
+        required
+      ></textarea>
+    </div>
+    <div class="field">
+      <label for="attachment">첨부파일</label>
+      <input
+        class="input"
+        type="file"
+        id="attachment"
+        name="board_file"
+        multiple
+      />
+      <!-- <p class="field-help">
+        첨부 실패 시 제목과 본문을 유지하는 UI입니다. 실제 업로드는 연결하지
+        않았습니다.
+      </p> -->
+      <div class="attachment-row">
+        <!-- 파일명 띄우기 -->
+        <span></span>
+        <button
+          type="button"
+          class="button button--small"
+          data-action="remove-attachment"
+        >
+          첨부파일 삭제
+        </button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="visibility">공개 여부</label>
+      <select class="select" id="visibility" name="board_private">
+        <option value="0">공개</option>
+        <option value="1">비공개</option>
+      </select>
+    </div>
+    <p class="message">
+      신규 초안은 일반 게시판과 검색 결과에 노출되지 않습니다.
+    </p>
+    <!-- 등록·저장·임시저장·첨부 처리는 팀에서 연결합니다. -->
+    <div class="form-actions action-group-balanced action-group--3">
+      <a class="button" href="/board/reviews">작성 취소</a>
+      <button type="button" class="button" data-action="save-draft">
+        신규 글 임시저장
+      </button>
+
+
+      <button
+        type="submit"
+        class="button button--primary"
+        data-action="post-save"
+      >
+        여행 후기 게시
+      </button>
+    </div>
+  </form>
+  </section>
 </div>
 <!-- 여행 후기 작성 화면 종료: 저장·삭제·인증·검색 처리 등은 팀에서 연결 -->
-{% endblock %}
 
+
+{% endblock %} 
 {% block js %}
 <script src="/js/board/review/write.js" defer></script>
 {% endblock %}
