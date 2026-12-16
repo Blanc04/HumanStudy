@@ -1,0 +1,6 @@
+03 마이페이지 V5
+13개 화면. contact, plan_jeju, plan_seoul은 라우트 주석 처리로 제외.
+edit_save: 비밀번호 규칙 검사 대상 user_pw와 실제 해싱 대상 profile_password 불일치 확인.
+plan_detail: 부분 AI 수정 및 삭제 버튼 disabled. 목록 삭제 기능과 구분.
+ticket_answered: 추가 문의 등록 disabled 및 JS 미연결.
+정적 도식이며 실제 CSS 픽셀 재현 및 서버 실행 검증, 원본 PDF 전수 대조 미완료.

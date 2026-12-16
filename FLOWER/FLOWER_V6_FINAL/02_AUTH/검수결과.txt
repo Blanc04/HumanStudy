@@ -1,0 +1,6 @@
+02 회원 및 인증 / V5
+8개 GET 화면 기준. AUTH-004~006은 별도 정적 화면으로 주 가입 흐름과 구분.
+비밀번호 재설정: reset_password.js의 password, signupFeedback 미정의 참조 및 POST 필수 user_pw 누락 확인. 서버 규칙도 new_password 대신 user_pw 검사. 실제 실행 미검증.
+약관 동의는 브라우저 sessionStorage 기반. 서버 검증 확인되지 않음.
+가입 이메일 코드 세션 저장 방식과 복구 이메일의 만료/시도 제한은 구분해야 함.
+PC/모바일은 정적 도식이며 실제 CSS 픽셀 재현 아님. 대체 인증 방식 및 결과 상태는 한 화면에 주석으로 통합. 원본 PDF 전수 대조 미완료.
