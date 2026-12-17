@@ -179,7 +179,7 @@ if (editForm) {
 
         const newColors = []
 
-        for (let i = 0; i < colors.length; i++) {
+        for (let i=0; i<colors.length; i++) {
 
             const color = getBaseColor(colors[i])
 
