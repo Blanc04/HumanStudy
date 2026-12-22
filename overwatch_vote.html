@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVERWATCH // 적극적인 의사 표현</title>
+    <style>
+        :root {
+            --ow-orange: #f99e1a;
+            --ow-orange-light: #ffb84d;
+            --ow-white: #f3f6f8;
+            --ow-text: #dfe7ed;
+            --ow-muted: #8f9aa3;
+            --ow-dark: #111820;
+            --ow-panel: #1b252e;
+            --ow-panel-light: #26333d;
+            --ow-line: rgba(255, 255, 255, 0.12);
+            --ow-cyan: #58c7e8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            background: #0d1319;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 46px 24px 70px;
+            color: var(--ow-text);
+            font-family: "Arial Narrow", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif;
+            background:
+                linear-gradient(135deg, rgba(249, 158, 26, 0.10) 0 1px, transparent 1px 80px),
+                linear-gradient(45deg, rgba(88, 199, 232, 0.035) 0 1px, transparent 1px 110px),
+                radial-gradient(circle at 50% -20%, #31404a 0, #182129 34%, #0d1319 72%);
+            background-size: 80px 80px, 110px 110px, auto;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, transparent, var(--ow-orange), var(--ow-orange-light), transparent);
+            box-shadow: 0 0 24px rgba(249, 158, 26, 0.65);
+            z-index: 9999;
+        }
+
+        h1 {
+            position: relative;
+            width: min(980px, 100%);
+            margin: 0 auto 34px;
+            padding: 22px 24px 24px;
+            text-align: center;
+            color: var(--ow-white);
+            font-size: clamp(28px, 4vw, 46px);
+            font-style: italic;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        h1::before {
+            content: "OVERWATCH // FEEDBACK TERMINAL";
+            display: block;
+            margin-bottom: 8px;
+            color: var(--ow-orange);
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 800;
+            letter-spacing: 4px;
+        }
+
+        h1::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: min(420px, 78%);
+            height: 4px;
+            transform: translateX(-50%) skewX(-28deg);
+            background: linear-gradient(90deg, transparent, var(--ow-orange), transparent);
+        }
+
+        .btns,
+        #write,
+        .vote,
+        .wrap_canvas {
+            width: min(1050px, 100%);
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #vote {
+            min-height: 250px;
+            height: auto;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 22px;
+            margin-bottom: 34px;
+            padding: 24px;
+            text-align: center;
+            font-size: 18px;
+            background: linear-gradient(135deg, rgba(38, 51, 61, 0.86), rgba(17, 24, 32, 0.92));
+            border: 1px solid var(--ow-line);
+            border-top: 3px solid var(--ow-orange);
+            clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(8px);
+        }
+
+        #vote>div {
+            position: relative;
+            max-width: none;
+            min-width: 0;
+            flex: 1;
+            cursor: pointer;
+            padding: 12px 12px 18px;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, filter 0.18s ease;
+        }
+
+        #vote>div::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 4px;
+            background: var(--ow-orange);
+            transition: width 0.2s ease;
+        }
+
+        #vote>div:hover {
+            transform: translateY(-7px);
+            border-color: rgba(249, 158, 26, 0.72);
+            background: linear-gradient(180deg, rgba(249, 158, 26, 0.13), rgba(255, 255, 255, 0.025));
+            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+        }
+
+        #vote>div:hover::before {
+            width: 100%;
+        }
+
+        #vote .btn {
+            width: 100%;
+            height: 165px;
+            line-height: 165px;
+            margin-bottom: 14px;
+            border-radius: 4px;
+            background-color: #0d141a;
+            background-position: center center;
+            background-size: contain;
+            background-repeat: no-repeat;
+            border: 2px solid rgba(255, 255, 255, 0.10);
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+        }
+
+        #btn_vote_1 {
+            background-image: url("./assets/image/positive.webp");
+        }
+
+        #btn_vote_2 {
+            background-image: url("./assets/image/normal.webp");
+        }
+
+        #btn_vote_3 {
+            background-image: url("./assets/image/negative.png");
+        }
+
+        .txt_vote_1,
+        .txt_vote_2,
+        .txt_vote_3 {
+            position: relative;
+            display: inline-block;
+            min-width: 125px;
+            padding: 7px 16px;
+            color: var(--ow-white);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 1px;
+            background: rgba(10, 15, 20, 0.78);
+            border-left: 4px solid var(--ow-orange);
+            transform: skewX(-10deg);
+        }
+
+        .txt_vote_1::first-line,
+        .txt_vote_2::first-line,
+        .txt_vote_3::first-line {
+            transform: skewX(10deg);
+        }
+
+        #btn_speed_1 {
+            background-color: #2e8b68;
+            color: #ffffff;
+        }
+
+        #btn_speed_2 {
+            background-color: var(--ow-orange);
+            color: #111820;
+        }
+
+        #btn_speed_3 {
+            background-color: #d94848;
+            color: #ffffff;
+        }
+
+        #speed {
+            min-height: 100px;
+            height: auto;
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 40px;
+            padding: 18px 30px;
+        }
+
+        #speed .btn {
+            width: 120px;
+            height: 66px;
+            line-height: 66px;
+            text-align: center;
+            border-radius: 2px;
+            cursor: pointer;
+            font-weight: 900;
+            font-style: italic;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+        }
+
+        #write {
+            position: relative;
+            padding: 24px;
+            background: linear-gradient(145deg, rgba(31, 43, 53, 0.95), rgba(16, 23, 30, 0.96));
+            border: 1px solid var(--ow-line);
+            border-left: 4px solid var(--ow-orange);
+            clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.3);
+        }
+
+        #write::before {
+            content: "TEAM COMMS";
+            position: absolute;
+            top: 0;
+            left: 24px;
+            transform: translateY(-50%) skewX(-12deg);
+            padding: 5px 14px;
+            color: #101820;
+            background: var(--ow-orange);
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        #write textarea {
+            width: 100%;
+            min-height: 120px;
+            height: 120px;
+            margin-top: 16px;
+            padding: 15px 17px;
+            resize: vertical;
+            color: var(--ow-white);
+            caret-color: var(--ow-orange);
+            background: rgba(4, 9, 13, 0.64);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-bottom: 3px solid #42505b;
+            outline: none;
+            font: inherit;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        #write textarea:focus {
+            border-color: rgba(249, 158, 26, 0.65);
+            border-bottom-color: var(--ow-orange);
+            box-shadow: 0 0 0 3px rgba(249, 158, 26, 0.09);
+        }
+
+        #write .btn_write {
+            text-align: right;
+        }
+
+        button {
+            min-height: 40px;
+            padding: 8px 16px;
+            border: 0;
+            color: #101820;
+            background: var(--ow-white);
+            font-family: inherit;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+            transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: var(--ow-orange);
+            box-shadow: 0 7px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        #send_txt {
+            color: #111820;
+            background: var(--ow-orange);
+        }
+
+        #send_txt:hover {
+            background: var(--ow-orange-light);
+        }
+
+        #ojummur {
+            background: var(--ow-cyan);
+        }
+
+        #write #opinion {
+            margin-top: 22px;
+            padding: 8px 18px;
+            background: rgba(8, 13, 18, 0.58);
+            border-top: 1px solid rgba(249, 158, 26, 0.32);
+        }
+
+        #write #opinion:empty {
+            display: none;
+        }
+
+        #write #opinion .article {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 0;
+            padding: 14px 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        #write #opinion .article:last-child {
+            border-bottom: 0;
+        }
+
+        #write #opinion .article .time {
+            flex: 0 0 auto;
+            margin-right: 0;
+            padding: 3px 7px;
+            color: #111820;
+            background: var(--ow-orange);
+            font-size: 11px;
+            font-weight: 900;
+            line-height: 16px;
+            clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+        }
+
+        #write #opinion .article .msg {
+            min-width: 0;
+            flex-grow: 1;
+            word-break: break-all;
+            display: flex;
+            justify-content: center;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        #write #opinion .article .like {
+            position: relative;
+            z-index: 1000;
+            min-width: 58px;
+            padding: 5px 7px;
+            color: var(--ow-orange-light);
+            background: rgba(249, 158, 26, 0.08);
+            border: 1px solid rgba(249, 158, 26, 0.22);
+            user-select: none;
+            cursor: pointer;
+        }
+
+        #write #opinion .article .like .like-count {
+            display: inline-block;
+            width: 22px;
+            margin-left: 5px;
+            text-align: right;
+        }
+
+        .floating-heart {
+            position: absolute;
+            color: var(--ow-orange);
+            font-size: 20px;
+            text-shadow: 0 0 8px rgba(249, 158, 26, 0.6);
+            animation: float 2s linear forwards;
+            user-select: none;
+        }
+
+        @keyframes float {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+
+            30% {
+                opacity: 0.65;
+                transform: translate(10px, -33px) scale(1.3);
+            }
+
+            60% {
+                opacity: 0.45;
+                transform: translate(-5px, -60px) scale(1.6);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(5px, -100px) scale(2);
+            }
+        }
+
+        .vote {
+            display: none;
+            margin-bottom: 18px;
+            padding: 22px 28px;
+            color: var(--ow-text);
+            background: rgba(27, 37, 46, 0.92);
+            border-left: 4px solid var(--ow-cyan);
+            clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+        }
+
+        .vote ul {
+            padding: 0;
+        }
+
+        .vote ul li {
+            width: min(520px, 100%);
+            margin: 10px 0;
+            padding: 9px 12px;
+            list-style: none;
+            border: 1px solid rgba(88, 199, 232, 0.35);
+            background: rgba(88, 199, 232, 0.06);
+        }
+
+        .vote ul li .val {
+            padding-left: 20px;
+            color: var(--ow-white);
+            font-weight: 800;
+        }
+
+        .canvas {
+            display: none;
+            margin-bottom: 10px;
+            line-height: 35px;
+        }
+
+        .wrap_canvas {
+            margin-bottom: 18px;
+            padding: 20px;
+            text-align: center;
+            background: rgba(27, 37, 46, 0.93);
+            border: 1px solid var(--ow-line);
+            border-top: 3px solid var(--ow-cyan);
+        }
+
+        #canvas {
+            max-width: 100%;
+            background: #ffffff;
+            border: 2px solid #53626d;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        select {
+            margin: 0 6px;
+            padding: 5px 9px;
+            color: var(--ow-white);
+            background: #121a21;
+            border: 1px solid #53626d;
+            outline: none;
+        }
+
+        #color {
+            display: inline-block;
+            margin: 0 10px;
+            padding: 0;
+        }
+
+        #color li {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            box-sizing: border-box;
+            list-style: none;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            vertical-align: middle;
+            transition: transform 0.14s ease, border-color 0.14s ease;
+        }
+
+        #color li:hover {
+            transform: scale(1.18);
+            border-color: var(--ow-orange);
+        }
+
+        .hidden {
+            height: 100%;
+            min-height: 100%;
+            overflow: hidden !important;
+            touch-action: none;
+        }
+
+        img,
+        iframe {
+            max-width: 100%;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 30px 12px 46px;
+            }
+
+            h1 {
+                margin-bottom: 22px;
+            }
+
+            #vote {
+                flex-direction: column;
+                gap: 12px;
+                padding: 15px;
+            }
+
+            #vote .btn {
+                height: 135px;
+                line-height: 135px;
+            }
+
+            #write {
+                padding: 22px 14px 16px;
+            }
+
+            #write .btn_write {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 6px;
+            }
+        }
+    </style>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+    <script src="./assets/js/jquery.ui.touch-punch.js"></script>
+    <script src="./assets/js/vote.js"></script>
+</head>
+
+<body>
+    <h1>적극적인 의사 표현 - 참여용</h1>
+
+    <div class="btns">
+        <div id="vote">
+            <div class="btn_vote" data-value="vote_1">
+                <div id="btn_vote_1" class="btn"></div>
+                <div class="txt_vote_1">1번 (긍정)</div>
+            </div>
+
+            <div class="btn_vote" data-value="vote_2">
+                <div id="btn_vote_2" class="btn"></div>
+                <div class="txt_vote_2">2번 (긍정)</div>
+            </div>
+
+            <div class="btn_vote" data-value="vote_3">
+                <div id="btn_vote_3" class="btn"></div>
+                <div class="txt_vote_3">3번 (부정)</div>
+            </div>
+        </div>
+
+        <!--
+        <div id="speed">
+            <div id="btn_speed_1" class="btn btn_vote txt_speed_1" data-value="speed_1">다시한번</div>
+            <div id="btn_speed_2" class="btn btn_vote txt_speed_2" data-value="speed_2">천천히</div>
+            <div id="btn_speed_3" class="btn btn_vote txt_speed_3" data-value="speed_3">정지</div>
+        </div>
+        -->
+    </div>
+
+    <div class="canvas wrap_canvas">
+        <div>
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div class="canvas">
+            크기 :
+            <select id="canvasSize">
+                <option value="200">작게</option>
+                <option value="350" selected="selected">보통</option>
+                <option value="500">크게</option>
+            </select>
+
+            선굵기 :
+            <select id="canvasBold">
+                <option value="1">1</option>
+                <option value="2" selected="selected">2</option>
+                <option value="4">4</option>
+                <option value="6">6</option>
+            </select>
+
+            <ul id="color">
+                <li style="background-color: black;" data-color="black"></li>
+                <li style="background-color: red;" data-color="red"></li>
+                <li style="background-color: green;" data-color="green"></li>
+                <li style="background-color: blue;" data-color="blue"></li>
+                <li style="background-color: violet;" data-color="violet"></li>
+                <li style="background-color: lime;" data-color="lime"></li>
+                <li style="background-color: skyblue;" data-color="skyblue"></li>
+                <li style="background-color: white;" data-color="white"></li>
+                <li style="background-color: #ffc159;" data-color="#ffc159"></li>
+            </ul>
+
+            <button id="clearCanvas" type="button">모두 지우기</button>
+            <button id="sendCanvas" type="button">그림 전송</button>
+        </div>
+    </div>
+
+    <div class="vote">
+        항목을 클릭하여 투표해주세요
+        <div id="voteList"></div>
+    </div>
+
+    <div id="write">
+        <div class="btn_write">
+            <a href="ojummur.html" target="_blank" style="font-size:0; margin-right:6px;"><button id="ojummur" type="button">오점뭐</button></a>
+            <button id="viewCanvas" type="button">그리기 표시</button>
+            <button id="send_txt" type="button">글쓰기</button>
+        </div>
+
+        <div>
+            <textarea id="txt" rows="4" cols="70" placeholder="팀 통신에 메시지를 입력하세요..."></textarea>
+        </div>
+
+        <div class="btn_write"></div>
+        <div id="opinion"></div>
+    </div>
+</body>
+</html>
